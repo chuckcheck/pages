@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>电子工牌 × 工程师 App 服务录音对接产品方案</title>
+<style>
+:root{--ink:#202631;--muted:#667085;--line:#d5dce5;--soft:#f6f8fa;--blue:#0050f5;--orange:#a15c00;--red:#c93542;--green:#237a57;--canvas:1440px;--plan-heading:#1a1a1a;--plan-sans:"Montserrat","Plan PingFang SC",ui-sans-serif,-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;--plan-serif:"Montserrat","New York","Iowan Old Style","Charter","Source Han Serif SC","Songti SC",Georgia,serif;font-family:var(--plan-sans);color:var(--ink);background:#fff}
+@font-face{font-family:"Plan PingFang SC";src:local("PingFangSC-Regular"),local("PingFang SC Regular");font-weight:400}
+@font-face{font-family:"Plan PingFang SC";src:local("PingFangSC-Medium"),local("PingFang SC Medium");font-weight:500}
+@font-face{font-family:"Plan PingFang SC";src:local("PingFangSC-Semibold"),local("PingFang SC Semibold");font-weight:600}
+*{box-sizing:border-box}html{background:#fff}body{margin:0;background:#fff;font:400 17px/1.72 var(--plan-sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}main{width:var(--canvas);margin:0 auto;padding:52px 54px 100px}h1,h2,h3,h4,p{margin-top:0}h1,h2,h3,h4{font-family:var(--plan-serif);font-weight:600;line-height:1.3;letter-spacing:-.01em;color:var(--plan-heading)}h1{font-size:2.2em;letter-spacing:-.02em;margin-bottom:12px}h2{font-size:1.6em;margin:0 0 22px;padding-bottom:12px;border-bottom:2px solid var(--ink)}h3{font-size:1.28em;margin:0 0 14px}h4{font-size:1.1em;margin:0 0 8px}.subtitle{font-size:18px;color:#475467;margin-bottom:12px}.meta{color:var(--muted);font-size:13px}.section{margin-top:58px}.row{display:grid;grid-template-columns:1fr 1fr;gap:30px}.row.three{grid-template-columns:repeat(3,1fr)}.row.four{grid-template-columns:repeat(4,1fr);gap:18px}.panel{border-top:2px solid #7b8794;padding:18px 20px;background:#fff}.panel.soft{background:var(--soft);border:1px solid var(--line);border-top:3px solid #7b8794}.panel.blue{border-top-color:var(--blue)}.panel.orange{border-top-color:var(--orange)}.panel.red{border-top-color:var(--red)}ul,ol{margin:8px 0 0;padding-left:22px}li{margin:5px 0}.lead{font-size:17px;line-height:1.8}.muted{color:var(--muted)}.small{font-size:13px}.tag{display:inline-block;padding:1px 7px;margin-left:6px;border:1px solid currentColor;border-radius:3px;font-size:11px;font-weight:600;line-height:20px;vertical-align:1px;white-space:nowrap}.meet{color:var(--blue)}.current{color:#59636e}.propose{color:var(--green)}.pending{color:var(--orange)}.risk{color:var(--red);font-weight:600}.principle{border-left:3px solid var(--blue);padding:12px 18px;background:#f5f8ff;font-size:18px;line-height:1.8;margin:24px 0}.scope{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);margin-top:22px}.scope>div{padding:20px 24px}.scope>div+div{border-left:1px solid var(--line)}.goals{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);margin-top:24px}.goal{padding:18px;text-align:center}.goal+.goal{border-left:1px solid var(--line)}.goal b{display:block;font-size:19px;margin-bottom:5px}.roles{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line)}.role{padding:20px;min-height:260px}.role+.role{border-left:1px solid var(--line)}.role h3{font-size:17px;border-bottom:1px solid var(--line);padding-bottom:10px}.role p{font-size:14px}.note{border:1px dashed #9aa7b5;background:#fafcfd;padding:14px 18px;margin-top:18px}.note.orange{border-color:#c79b5b;background:#fffaf1}.note.red{border-color:#d98c94;background:#fff7f7}.flow{position:relative;border:1px solid var(--line);padding:30px 26px;background:#fff}.flowline{display:flex;align-items:stretch;gap:26px}.flowline .node{flex:1;border:2px solid #59636e;padding:16px 14px;min-height:112px;display:flex;flex-direction:column;justify-content:center;text-align:center;position:relative;background:#fff}.flowline .node:not(:last-child):after{content:"→";position:absolute;right:-25px;top:34px;font-size:24px;color:#697586}.flowline .node.blue{border-color:var(--blue)}.node b{font-size:16px}.node span{font-size:13px;color:#59636e;line-height:1.55;margin-top:5px}.branches{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}.branch{border:1px solid var(--line);padding:18px 20px;background:var(--soft)}table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}th,td{padding:12px 13px;text-align:left;vertical-align:top;border:1px solid #dfe5ec;line-height:1.65}th{background:#f2f5f8;font-weight:600;color:#344054}td.num{text-align:center;font-variant-numeric:tabular-nums}.table-wrap{overflow-x:auto}.steps{counter-reset:step;list-style:none;padding:0}.steps li{counter-increment:step;position:relative;padding:0 0 12px 42px;margin:0}.steps li:before{content:counter(step);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;background:#202631;color:#fff;text-align:center;line-height:26px;font-size:12px}.decision{border:2px solid #59636e;padding:18px 20px;text-align:center;background:#fff}.arrow-down{text-align:center;font-size:26px;line-height:1.4;color:#697586;margin:8px 0}.choice{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.choice>div{border:1px solid var(--line);padding:16px 18px}.choice .keep{border-top:3px solid var(--blue)}.choice .switch{border-top:3px solid var(--green)}.stage-flow{display:grid;grid-template-columns:1fr 44px 1fr 44px 1fr;align-items:center;margin:20px 0}.stage{border:2px solid #59636e;padding:22px;text-align:center;min-height:130px}.stage-arrow{text-align:center;font-size:28px;color:#697586}.state{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.state .box{border:1px solid #697586;padding:12px 16px;background:#fff}.state .arr{font-size:22px;color:#697586}.checklist{list-style:none;padding:0}.checklist li{padding-left:24px;position:relative}.checklist li:before{content:"□";position:absolute;left:0;top:0;color:#59636e}.footer{margin-top:64px;border-top:1px solid var(--line);padding-top:22px;color:var(--muted);font-size:12px;word-break:break-all}.nowrap{white-space:nowrap}@media(max-width:1500px){main{width:100%}}@media(max-width:900px){main{padding:30px 22px}.row,.row.three,.row.four,.roles,.goals,.branches,.choice{grid-template-columns:1fr}.role,.goal{border-left:0!important;border-top:1px solid var(--line)}.flowline{display:block}.flowline .node{margin-bottom:36px}.flowline .node:not(:last-child):after{right:50%;top:auto;bottom:-35px;transform:rotate(90deg)}.scope{grid-template-columns:1fr}.scope>div+div{border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<main>
+<header data-section="header">
+  <h1>电子工牌 × 工程师 App<br>服务录音对接产品方案</h1>
+  <p class="subtitle">以工单为中心：App 确认业务节点，工牌执行录音与位置判断，业务服务提供工单依据</p>
+  <div class="principle"><b>方案主线：</b>工单驱动录音，App 触发与人工确认、工牌自动判断并行；切单只改变录音归属，不把“查看工单”当成“开始服务”，不采集与服务无关的全天录音。</div>
+</header>
+
+<section class="section" data-section="goal-scope">
+  <h2>01｜业务问题、目标与范围</h2>
+  <div class="row">
+    <div class="panel">
+      <h3>为什么需要电子工牌</h3>
+      <ul>
+        <li>现有 App 录音受手机权限、音频占用、进程退出及工程师操作习惯影响，可能产生漏录。</li>
+        <li>工牌能够独立采集音频并提供设备定位，但如果不理解工单和业务节点，会出现录错工单、录到私人时间或无法按阶段使用。</li>
+        <li>本次不是简单替换录音设备，而是建立 App、工单服务与工牌平台之间的业务协同。</li>
+      </ul>
+    </div>
+    <div class="panel blue">
+      <h3>本期要形成的能力</h3>
+      <ul>
+        <li>上门后能开始，完成或取消后能结束。</li>
+        <li>多工单场景能确认归属，切单不必破坏连续录音。</li>
+        <li>离场、返场及二次上门能减少漏录和误录。</li>
+        <li>录音能关联检测报价、维修操作、验收支付，供回听和质检使用。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="goals">
+    <div class="goal"><b>录得全</b><span>正常服务过程不依赖工程师额外记一个动作</span></div>
+    <div class="goal"><b>归得准</b><span>音频、工单、工程师和阶段关系正确</span></div>
+    <div class="goal"><b>停得住</b><span>完成、取消、无效范围及隐私边界明确</span></div>
+    <div class="goal"><b>用得上</b><span>支持阶段回听、完整性计算和后续质检</span></div>
+  </div>
+  <div class="scope">
+    <div>
+      <h3>本期包含</h3>
+      <ul>
+        <li>上门后的工单录音开始、结束、切单和恢复。</li>
+        <li>工牌与工程师、设备及工单的绑定关系。</li>
+        <li>维修点位置校验、设备执行结果反馈。</li>
+        <li>三阶段时间信息提供、录音切分和试点验证。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>本期不包含</h3>
+      <ul>
+        <li>按每天开始／停止接单控制录音。</li>
+        <li>无边界全天录音及与服务无关的私人内容采集。</li>
+        <li>重写现有三阶段、完整性和豁免规则。</li>
+        <li>奖惩、负激励，以及正式 API 字段、错误码和微服务落点设计。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section" data-section="roles">
+  <h2>02｜参与角色与职责边界</h2>
+  <div class="roles">
+    <div class="role">
+      <h3>工程师 App</h3>
+      <p><b>负责确认“人在做什么”。</b></p>
+      <ul>
+        <li>沿用上授权、进入工单等业务入口。</li>
+        <li>产生开始、完成页停止、取消等节点。</li>
+        <li>多工单时提供现有“服务录音确认”。</li>
+        <li>记录检测、维修、验收支付等操作过程。</li>
+      </ul>
+      <span class="tag current">复用现有节点</span>
+    </div>
+    <div class="role">
+      <h3>业务服务侧</h3>
+      <p><b>负责提供“工单事实”。</b></p>
+      <ul>
+        <li>校验工单与工程师关系、授权及工单状态。</li>
+        <li>提供实际维修点／上门位置。</li>
+        <li>提供已上门、进行中的候选工单。</li>
+        <li>形成并提供阶段时间和业务结果。</li>
+      </ul>
+      <span class="tag pending">具体落点待技术设计</span>
+    </div>
+    <div class="role">
+      <h3>电子工牌平台</h3>
+      <p><b>负责执行“录、停、切、判”。</b></p>
+      <ul>
+        <li>管理设备绑定、在线、电量和录音状态。</li>
+        <li>执行开始、结束、切单及结果反馈。</li>
+        <li>利用设备 GPS 做位置判断和自动恢复。</li>
+        <li>保存音频并按时间窗口截取、归集。</li>
+      </ul>
+      <span class="tag meet">App 触发 + 自动算法</span>
+    </div>
+    <div class="role">
+      <h3>工单后台／质检</h3>
+      <p><b>负责“查得到、用得上”。</b></p>
+      <ul>
+        <li>按工单查看工牌录音及归属。</li>
+        <li>按阶段回听一个或多个片段。</li>
+        <li>沿用现有完整性与豁免计算。</li>
+        <li>为后续场景质检提供可用音频。</li>
+      </ul>
+      <span class="tag propose">复用现有消费链路</span>
+    </div>
+  </div>
+  <div class="note orange"><b>职责边界：</b>工单状态、业务节点和维修点以业务服务侧为准；设备状态、工牌 GPS 和原始音频以工牌平台为准；工程师最终切单选择由 App 产生。任何一侧都不应绕过数据所有方另造一份“真相”。MAPP、交付服务及工牌聚合应用各自承接哪一部分，留待技术设计。</div>
+</section>
+
+<section class="section" data-section="normal-flow">
+  <h2>03｜正常服务主流程</h2>
+  <div class="flow">
+    <div class="flowline">
+      <div class="node blue"><b>上门授权／进入已授权工单</b><span>沿用现有 App 起录入口，不新增工程师动作</span></div>
+      <div class="node"><b>App 发起开始意图</b><span>携带工单与工程师身份</span></div>
+      <div class="node"><b>业务服务校验并提供依据</b><span>工单状态、授权、维修点、设备绑定</span></div>
+      <div class="node"><b>工牌执行开始</b><span>建立当前录音与工单 A 的归属</span></div>
+      <div class="node"><b>服务过程持续记录</b><span>位置校验、业务节点记录、异常反馈</span></div>
+      <div class="node"><b>完成／取消后结束</b><span>关闭当前归属，准备阶段切分与回听</span></div>
+    </div>
+  </div>
+  <div class="branches">
+    <div class="branch">
+      <h3>正常开始</h3>
+      <ol class="steps">
+        <li>扫码授权成功时，现有 App 允许在工单进行中起录。</li>
+        <li>进入工单时，现有规则要求已上门、进行中、已授权且位置满足条件。</li>
+        <li>工牌沿用相同业务意图；设备不可用时返回失败，不得静默展示为成功。</li>
+      </ol>
+      <span class="tag current">现有 StartPolicy</span>
+    </div>
+    <div class="branch">
+      <h3>正常结束</h3>
+      <ol class="steps">
+        <li>进入工单完成页，现有 App 正常停止。</li>
+        <li>工单取消或已完成，结束对应工单录音，不影响其他工单。</li>
+        <li>结束后整理阶段时间，工牌按时间窗口截取并关联到工单。</li>
+      </ol>
+      <span class="tag current">现有 StopPolicy</span>
+    </div>
+  </div>
+  <div class="note"><b>试点交互原则：</b>开始、结束原则上复用现有动作，不要求工程师再点一次“工牌录音”。每次开始成功不必都向工程师推送提示；设备离线、失败或停止等影响结果的状态必须可追踪，并在需要人工处理时触达。</div>
+</section>
+
+<section class="section" data-section="capabilities">
+  <h2>04｜业务节点与对接能力对照</h2>
+  <p class="muted">本表定义业务能力，不预设正式接口名称。具体协议、字段、返回值、幂等键及错误码在技术设计中固化。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>业务节点／能力</th><th>触发方</th><th>必需业务信息</th><th>工牌侧动作</th><th>可观察结果</th></tr></thead>
+      <tbody>
+        <tr><td>开始录音</td><td>App 上门授权或进入已授权工单</td><td>工单、工程师；维修点可按工单查询</td><td>校验设备并起录，绑定当前工单</td><td>返回真实执行结果；失败可追查</td></tr>
+        <tr><td>进入完成页</td><td>App 现有完成节点</td><td>当前工单、当前录音归属</td><td>正常结束当前工单录音</td><td>完成页之后不再新增本单服务录音</td></tr>
+        <tr><td>工单取消／已完成</td><td>业务状态变化或 App 接收结果</td><td>工单及结束状态</td><td>结束对应工单，不误停其他工单</td><td>录音归属关闭，保留已录内容</td></tr>
+        <tr><td>切换工单</td><td>工程师在 App 最终确认</td><td>原工单、新工单、工程师</td><td>更新录音归属，录音可以继续</td><td>切前归 A、切后归 B；不重复起停设备</td></tr>
+        <tr><td>工单信息获取</td><td>工牌平台或业务服务侧</td><td>工单、授权、维修点、上门及进行中状态</td><td>用于位置判断和候选工单筛选</td><td>不使用下单地址替代实际维修点</td></tr>
+        <tr><td>阶段时间提供</td><td>业务服务侧</td><td>三阶段起止及同阶段多个时间区间</td><td>截取、归集并打阶段标签</td><td>网点能按阶段回听，质检能按阶段分析</td></tr>
+        <tr><td>设备与执行结果反馈</td><td>工牌平台</td><td>在线、录音、电量、离线及执行失败</td><td>回传状态或提供查询能力</td><td>业务侧知道是否真录、为何没录</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" data-section="switch-order">
+  <h2>05｜多工单：查看、继续与切单</h2>
+  <div class="row">
+    <div>
+      <div class="decision"><b>A 工单录音中，工程师打开 B 工单</b><br><span class="muted">先由 App 判断，不由工牌猜测</span></div>
+      <div class="arrow-down">↓</div>
+      <div class="decision"><b>B 是否需要录音且已上门、位置符合？</b><br><span class="muted">明确不需要录音／未上门／超范围 → 保持 A</span></div>
+      <div class="arrow-down">↓</div>
+      <div class="decision"><b>是否能够确认只是同一服务对象或仅查看？</b><br><span class="muted">能确认 → 保持 A；不能确认 → 打开现有“服务录音确认”</span></div>
+    </div>
+    <div class="panel soft">
+      <h3>复用现有 App 判定与弹窗</h3>
+      <ul>
+        <li>现有代码已覆盖目标未授权、未上门、超距离、联系信息一致及无法判定等分支。</li>
+        <li>弹窗提供“继续：原工单录音”和“切换：新工单录音”；关闭等同继续原单。</li>
+        <li>重复进入目标工单需防抖，不能重复弹窗或重复向工牌发指令。</li>
+      </ul>
+      <span class="tag current">ContinuePolicy + SwitchOrderDrawer</span>
+      <div class="note orange"><b>与现有 App 内部实现的差异：</b>当前 App 确认切换采用“停 A、起 B”的会话处理；工牌对接时，App 只把最终业务选择通知工牌，工牌执行“更新归属”，不能机械转成两次设备起停。</div>
+    </div>
+  </div>
+  <div class="choice">
+    <div class="keep">
+      <h3>继续原工单 A</h3>
+      <p>工程师仍在 A 的用户现场，只是查看 B 或处理少量信息。</p>
+      <ul><li>App 不发切单指令。</li><li>工牌持续归属 A，阶段不写入 B。</li></ul>
+    </div>
+    <div class="switch">
+      <h3>切换到新工单 B</h3>
+      <p>工程师已离开 A，抵达 B 的用户现场继续服务。</p>
+      <ul><li>App 复核 B 的授权和业务状态。</li><li>工牌从确认时刻起归 B，之前内容仍归 A。</li><li>不得把录音挂到未授权工单。</li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="section" data-section="location-recovery">
+  <h2>06｜位置停止、自动恢复与拉修待件</h2>
+  <div class="row">
+    <div class="panel">
+      <h3>位置判断与停止</h3>
+      <ol class="steps">
+        <li>以实际维修点／上门位置为基准，不直接使用下单服务地址。</li>
+        <li>工牌 GPS 与维修点持续比对，处理定位漂移，不能凭一次定位立即停录。</li>
+        <li>达到配置的距离、连续次数和持续时间后，工牌停止当前录音并上报结果。</li>
+        <li>服务范围之外不得为了“补全”而持续采集私人内容。</li>
+      </ol>
+      <div class="note orange"><b>口径待统一：</b>现有 App 是“段内超距不立即停止，下一开段检查”；工牌会议讨论的是“设备侧超范围自动停止”。两者分别描述设备动作与 App 会话处理，不能相互覆盖。现有 App 代码注释中的距离默认值为 500 米，会议中的 1 公里为讨论示例，最终阈值待确认。</div>
+    </div>
+    <div class="panel blue">
+      <h3>停止后的自动恢复</h3>
+      <ol class="steps">
+        <li>只检查设备在线且当前未正常录音的工程师。</li>
+        <li>查询其已上门、进行中的候选工单。</li>
+        <li>按配置周期比较当前位置与维修点。</li>
+        <li>只有唯一可信工单时恢复；多候选或归属不清时交 App 确认。</li>
+        <li>若 App 已主动起录，旧延迟任务失效，避免重复开启或错误切单。</li>
+      </ol>
+      <span class="tag meet">降低对工程师主动操作的依赖</span>
+    </div>
+  </div>
+  <h3 style="margin-top:30px">拉修待件／二次上门：复用现有业务规则，不新增第四阶段</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>业务情形</th><th>录音及阶段处理</th><th>工牌对接要求</th></tr></thead>
+      <tbody>
+        <tr><td>处于待二次上门</td><td>现有 App 禁止起录；活跃会话按待件停止并处理当前段。</td><td>接收明确业务状态，不把待件等待时间当成持续服务。</td></tr>
+        <tr><td>待件解除／确认再次上门</td><td>现有 App 对曾被禁录的工单重新判断，最低从维修操作阶段起录。</td><td>恢复原工单；不能因为没有打开新页面就另建一张工单归属。</td></tr>
+        <tr><td>待件期间误归验收支付</td><td>现有前后端均有改标逻辑：已有维修阶段则归维修，否则归检测报价。</td><td>保留阶段修正所需的时间与事件，不由工牌自行判断业务阶段。</td></tr>
+        <tr><td>多轮待件、取消待件、未再次上门</td><td>完整性豁免继续按现有业务定义和交付服务计算。</td><td>工牌提供真实音频及时间，不自行宣告“完整”或“豁免”。</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" data-section="stages">
+  <h2>07｜三阶段切分与完整性衔接</h2>
+  <div class="stage-flow">
+    <div class="stage"><h3>上门检测报价</h3><span>授权、检测、方案与报价相关过程</span></div>
+    <div class="stage-arrow">→</div>
+    <div class="stage"><h3>维修服务操作</h3><span>进入工单操作页后的维修与交付过程</span></div>
+    <div class="stage-arrow">→</div>
+    <div class="stage"><h3>用户验收支付</h3><span>验收讲解、等待确认、支付与收尾过程</span></div>
+  </div>
+  <div class="row">
+    <div class="panel">
+      <h3>工牌如何拿到阶段</h3>
+      <ul>
+        <li>阶段来自 App 业务页面和工单节点，不由工牌根据语音内容猜测。</li>
+        <li>沿用现有 App 映射：阶段可前进，维修操作可回检测报价；进入验收支付后保持，拉修待件按专门规则修正。</li>
+        <li>同一阶段可存在多个不连续时间区间，工牌需支持多段截取并归集。</li>
+        <li>原始连续录音与阶段片段保留关联，便于回查切分是否准确。<span class="tag propose">推荐设计</span></li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>与现有完整性的关系</h3>
+      <ul>
+        <li>各品类阶段起止、门窗首推、新机首笔支付等差异，沿用《完整服务录音业务定义》。</li>
+        <li>完整性由现有业务服务依据有效录音、操作区间和豁免计算，工牌不另出一套结论。</li>
+        <li>工牌需要提供真实开始结束时间、工单归属、阶段片段及设备异常，避免“有音频但归错单”。</li>
+        <li>阶段切分不准时，可先验证时长与归属，再开放按阶段质检，不能用转写文本完整代替录音完整。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section" data-section="exceptions">
+  <h2>08｜异常、状态一致性与隐私边界</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>场景</th><th>产品处理原则</th><th>不能出现的结果</th></tr></thead>
+      <tbody>
+        <tr><td>设备离线／无法执行开始</td><td>返回真实失败并记录；需要人工处理时触达，后续可重试或恢复。</td><td>App 显示已录，实际工牌没有执行。</td></tr>
+        <tr><td>低电量、设备未佩戴</td><td>设备状态上报；提醒阈值和方式配置化，试点收集真实体验。</td><td>直到工单结束才发现全程无录音。</td></tr>
+        <tr><td>定位缺失或漂移</td><td>缺少可靠位置时不盲目自动切单；连续判断后再停止。</td><td>一次 GPS 跳动导致录音频繁起停。</td></tr>
+        <tr><td>多候选工单</td><td>唯一可信才自动恢复，无法判断时交 App 人工确认。</td><td>按“最近打开”或猜测把音频归到另一用户。</td></tr>
+        <tr><td>重复开始／结束／切单</td><td>以最新有效业务意图为准，重复请求不重复建立归属。</td><td>生成重复录音、旧任务覆盖新选择。</td></tr>
+        <tr><td>自动任务与 App 操作竞争</td><td>App 已起录后，旧延迟任务失效；恢复前重新检查当前状态。</td><td>算法把工程师刚确认的工单再次切走。</td></tr>
+        <tr><td>设备被人工关闭</td><td>会议方向是不允许随意中断；若硬件仍可关闭，至少上报事件和时间。</td><td>关闭无痕，后台仍按正常完整录音处理。</td></tr>
+        <tr><td>工单之间的私人时间</td><td>只采集有效服务所需范围，原始音频访问、留存和删除另定合规规则。</td><td>全天持续录音，再以“后台只展示截取部分”为由采集无关内容。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note red"><b>合规底线：</b>不能将“全天录音后截取”作为本期默认试点方案。即使不展示私人片段，原始采集、误截和泄露风险依然存在。可录范围、原始音频保存位置、访问权限、留存周期与删除机制必须在推广前明确。</div>
+</section>
+
+<section class="section" data-section="app-changes">
+  <h2>09｜工程师侧交互变化：少加动作，复用已有确认</h2>
+  <div class="row three">
+    <div class="panel"><h3>开始／结束</h3><p>沿用现有授权、进入工单、完成页、取消等业务动作。原则上不增加“打开工牌录音”独立步骤。</p></div>
+    <div class="panel"><h3>多工单确认</h3><p>复用现有“服务录音确认”：继续原单或切换新单。工牌只接收最终结果，不另做一套弹窗。</p></div>
+    <div class="panel"><h3>异常触达</h3><p>正常开始不频繁提示；离线、失败、意外停止等影响录音结果的情况必须可见、可处理、可追踪。</p></div>
+  </div>
+</section>
+
+<section class="section" data-section="pilot">
+  <h2>10｜试点验证与验收</h2>
+  <p>会议提出先以小范围工程师验证，提到约 20 人的推广设想；具体网点、人员名单和观察周期待确认。试点首先验证录音质量和真实使用体验，不先上复杂奖惩。</p>
+  <div class="table-wrap" style="margin-top:20px">
+    <table>
+      <thead><tr><th>验收场景</th><th>必须观察的结果</th><th>通过原则</th></tr></thead>
+      <tbody>
+        <tr><td>正常上门到完成／取消</td><td>起止时间、设备执行结果、工单归属</td><td>该起能起、该停能停，无静默失败</td></tr>
+        <tr><td>A 录音中只查看 B</td><td>是否仍归 A，是否误弹或误切</td><td>查看不等于服务切换</td></tr>
+        <tr><td>A、B 均已上门且位置接近</td><td>人工选择、切换时点及前后音频归属</td><td>切前归 A、切后归 B，录音可连续</td></tr>
+        <tr><td>离场、定位漂移、再次返场</td><td>停止是否稳定，恢复是否归到正确工单</td><td>不频繁起停、不盲目恢复、不重复执行</td></tr>
+        <tr><td>拉修待件与二次上门</td><td>待件禁录、恢复阶段、误标修正</td><td>不新增第四阶段，完整性口径不被改写</td></tr>
+        <tr><td>阶段来回切换</td><td>同阶段多个区间、片段截取与回听</td><td>片段时间不串单、不串阶段，原录音可回查</td></tr>
+        <tr><td>离线、低电量、设备忘带</td><td>异常反馈、提醒与工程师体验</td><td>异常可发现、可追踪，不伪装正常</td></tr>
+        <tr><td>工单之间的私人时间</td><td>原始音频是否包含无关私人内容</td><td>不发生无边界采集</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 style="margin-top:28px">录音质量对比</h3>
+  <div class="row three">
+    <div class="panel soft"><h3>同一现场三类样本</h3><p>工牌录音、工程师 App 录音、现场手机参考录音。必须针对同一真实服务过程比较。</p></div>
+    <div class="panel soft"><h3>比较内容</h3><p>录音时长、服务内容完整度、多人及噪声环境、方言与报价关键内容、转写可用性。</p></div>
+    <div class="panel soft"><h3>阈值怎么定</h3><p>先取得试点基线，再确认合格阈值。会议中的相似度数值仅作讨论参考，不直接写成验收定案。</p></div>
+  </div>
+</section>
+
+<section class="section" data-section="pending">
+  <h2>11｜评审后必须固化的待确认项</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>待确认问题</th><th>影响什么决定</th><th>建议核实角色／路径</th></tr></thead>
+      <tbody>
+        <tr><td>各业务线开始、结束及阶段节点如何一一映射</td><td>App 埋点与调用时点，是否会漏特殊品类</td><td>产品 + App 研发；对照现有业务定义和路由节点逐项验收</td></tr>
+        <tr><td>工牌与 App 的距离阈值是否共用</td><td>超范围停止及恢复，是否会与现有 500 米默认值或会议示例混淆</td><td>产品 + 双方研发；形成唯一配置来源及生效规则</td></tr>
+        <tr><td>定位连续次数、持续时间、恢复周期</td><td>漏录时长、定位漂移和平台计算量</td><td>工牌平台 + 业务研发；试点校准，不写死会议示例</td></tr>
+        <tr><td>多候选工单及确认后授权变化如何处理</td><td>自动恢复与切单归属，是否可能挂错用户</td><td>产品 + App + 工牌平台；补充分支场景</td></tr>
+        <tr><td>接口归属、同步／异步及结果回传</td><td>MAPP、交付服务和工牌平台的改造面</td><td>双方技术负责人；输出正式契约、超时、重试、幂等和乱序规则</td></tr>
+        <tr><td>阶段时间来源、缺失兜底和片段回写</td><td>阶段切分准确性及现有完整性计算</td><td>交付服务 + 工牌平台 + 质检消费方</td></tr>
+        <tr><td>设备离线、低电量和人工关闭的反馈方式</td><td>是否可运营、工程师如何被触达</td><td>工牌平台 + 业务运营；先验证设备实际能力</td></tr>
+        <tr><td>原始音频及阶段片段的保存、权限、留存与删除</td><td>隐私合规和争议回查</td><td>产品 + 法务／安全 + 数据所有方</td></tr>
+        <tr><td>试点人员、样本量、观察周期和合格阈值</td><td>能否推广及何时停止扩量</td><td>项目组 + 试点网点；试点前形成验收表</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
