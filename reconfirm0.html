@@ -151,7 +151,7 @@ em{font-style:normal;color:var(--red);margin-inline-end:4px}
 .catnav{display:flex;gap:35px;align-items:center;border-bottom:1px solid var(--border);height:31px;flex:none;overflow:auto;scrollbar-width:none}
 .catnav button{color:#151b26;flex:none;height:31px;line-height:22px;padding-bottom:7px;border-bottom:2px solid transparent}
 .catnav button.active,.catnav button:hover{color:var(--primary);border-bottom-color:var(--primary)}
-#choices{margin-top:24px;min-height:0;overflow:auto;max-height:max(110px,calc(70 * var(--wh,1vh) - 102px));padding-left:16px;scrollbar-gutter:stable;overscroll-behavior:contain}
+#choices{scroll-padding-top:37px;margin-top:24px;min-height:0;overflow:auto;max-height:max(110px,calc(70 * var(--wh,1vh) - 102px));padding-left:16px;scrollbar-gutter:stable;overscroll-behavior:contain}
 #choices table{min-width:600px}
 #choices label{display:block;cursor:pointer}
 #choices input[type=text]{width:80px;height:32px;font-size:14px;padding-inline:12px}
@@ -169,7 +169,28 @@ em{font-style:normal;color:var(--red);margin-inline-end:4px}
 .selectHold select{padding-right:56px;background-position:right 23px center}
 .selectHold button{min-width:0;padding:0;border:0;position:absolute;top:10px;right:40px;line-height:12px;border-radius:50%;font-size:13px;width:13px;height:13px;font-weight:500;background:#d1d4d9;color:white}
 .selectHold button:hover{background:#b8bfc8}
-#opdialog.skipDialog{width:min(440px,94%)}
+#opdialog.skipDialog{width:min(620px,94%)}
+#opdialog.skipQuestion{width:min(420px,94%)}
+#opdialog.skipQuestion header{margin-bottom:0}
+.skipQuestion #dialogActions{flex-wrap:wrap}
+#dialogActions .skipLink{margin-right:auto;color:#475469;line-height:22px;padding:5px 0}
+#dialogActions .skipLink:hover{color:var(--primary)}
+.skipDialog input[type=radio]{width:16px;height:16px;cursor:pointer;margin:0;padding:0;accent-color:var(--primary)}
+.skipDialog input:focus-visible{outline:2px solid #a2bafa;outline-offset:1px}
+#reasonGroup{margin:16px 0 0;padding:0;border:0;min-width:0;color:var(--ink)}
+#reasonGroup legend{padding:0;margin-bottom:4px}
+#reasonGroup legend::before{content:"*";color:var(--red);margin-right:4px}
+#reasonGroup .reason-list{display:flex;align-items:flex-start;margin-left:14px;padding:5px 0;border-bottom:1px solid #e6eaef}
+#reasonGroup .reason-label{flex:0 0 110px;margin-right:20px;color:var(--faint);line-height:30px}
+#reasonGroup .reason-content{display:flex;flex-wrap:wrap;column-gap:16px}
+#reasonGroup .reas-op{display:flex;align-items:center;gap:8px;line-height:30px;cursor:pointer;white-space:nowrap}
+#reasonGroup .reas-op:hover{color:var(--primary)}
+#reasonGroup .reas-op input{flex:none}
+#reasonOther label{display:block;margin-bottom:6px}
+#reasonOther textarea{width:100%;display:block}
+@media(max-width:720px){#reasonGroup .reason-list{display:block;margin-left:0}}
+#reasonOther{margin-top:12px}
+#reasonOther textarea{height:64px;resize:vertical}
 .skipDialog #dialogMain{padding:0}
 .skipDialog #skipEffect{color:#475469;margin:0 0 16px;line-height:22px}
 .skipItems{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:8px 20px;line-height:22px}
@@ -502,14 +523,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   --plan-sans:"Montserrat","Plan PingFang SC",ui-sans-serif,-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
   --plan-serif:"Montserrat","New York","Iowan Old Style","Charter","Source Han Serif SC",Georgia,serif;
   position:fixed;z-index:50;right:var(--note-edge);bottom:var(--note-edge);
-  width:min(448px,calc(100vw - 2 * var(--note-edge)));max-height:min(380px,42vh);
-  display:flex;flex-direction:column;padding:28px 32px;
+  width:min(448px,calc(100vw - 2 * var(--note-edge)));max-height:min(480px,54vh);
+  display:flex;flex-direction:column;padding:20px 24px;
   border:var(--note-line) solid #505a68;background:#fff;color:#3d3d3d;
-  font:400 17px/1.72 var(--plan-sans);user-select:text;-webkit-user-select:text;
+  font:400 16px/1.5 var(--plan-sans);user-select:text;-webkit-user-select:text;
 }
 #noteHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex:none}
 #noteTitle{margin:0;font:600 1.28em/1.3 var(--plan-serif);color:#1a1a1a;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
-#notePage::before{content:" · "}
 #noteToggle{
   flex:none;display:inline-flex;align-items:center;padding:5px 10px;
   border:1px solid #adc9ee;border-radius:4px;background:#fff;color:#1762ba;
@@ -518,21 +538,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #noteToggle:hover{background:#eef5ff}
 #noteToggle:focus-visible{outline:2px solid #1762ba;outline-offset:3px}
 #noteContent{margin-top:14px;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
-#noteState{font:700 1em/1.72 var(--plan-sans);text-wrap:pretty}
-#noteWhy{margin:0;text-wrap:pretty}
-#noteWhy .noteChange{color:#d9001b;white-space:nowrap}
-#noteEvents{margin-top:9px;padding-top:8px;border-top:1px solid #e1e5eb}
-#noteEvents header,.eventRow{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-#noteEvents h3{font:700 1em/1.65 var(--plan-sans)}
-#noteVersion,#fieldToggle,.eventRow span,#eventFields{font-size:.88em}
-#noteVersion,.eventRow span{font-weight:400;color:#596374}
-#fieldToggle{color:#1762ba}
+#noteContent p{margin:0;text-wrap:pretty}
+@media(min-width:1100px){
+ #changeNote[data-page=detail]:not(.folded) #noteContent{font-size:14px;line-height:1.5}
+}
+@media(min-width:1100px) and (max-width:1400px){
+ #changeNote[data-page=price]:not(.folded) #noteContent{font-size:15px;line-height:1.5}
+}
+#noteContent p+p{margin-top:9px}
+#noteContent b{color:#252525;margin-right:.55em}
+#noteContent em{color:#d9001b;font-style:normal}
+#noteEvents{margin-top:12px;padding-top:10px;border-top:1px solid #e1e5eb}
+#noteEvents header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:3px}
+#noteEvents h3{font:700 1em/1.5 var(--plan-sans);color:#252525}
+#fieldToggle{font-size:.9em;color:#1762ba}
 #fieldToggle:hover{text-decoration:underline}
-.eventRow{margin-top:2px;font-variant-numeric:tabular-nums}
-.eventRow span{text-align:right}
-.eventRow .recorded{font-weight:600;color:#1762ba}
-#eventFields{margin-top:4px;line-height:1.5}
-#eventFields p+p{margin-top:4px}
+#eventFields{margin-top:8px;font-size:.9em;color:#475469}
 #changeNote.folded{width:auto;border:0;padding:0;background:transparent}
 #changeNote.folded #noteTitle{display:none}
 #changeNote[data-page=detail] #noteTitle{font-size:17px}
@@ -577,6 +598,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 }
 @media(max-height:630px){
   #opdialog[open]{max-height:calc(100% - 14px - var(--note-space))}
+}
+@media(min-width:1100px){
+  #opdialog.skipDialog[open]{max-height:calc(100% - min(60px,8vh) - 16px)}
+  #opdialog.skipDialog[open]{right:max(0px,calc(2 * (var(--note-width,0px) + var(--note-edge) + 326px) - 100%))}
+}
+@media(max-width:1099px){
+  body:has(#opdialog.skipDialog[open]) #changeNote:not(.folded){max-height:24vh}
 }
 </style>
 </head>
@@ -626,22 +654,24 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </div>
 <aside id="changeNote" aria-label="改动说明">
   <header id="noteHead">
-    <h2 id="noteTitle">改动说明<span id="notePage"></span></h2>
+    <h2 id="noteTitle">改动说明</h2>
     <button id="noteToggle" type="button" aria-expanded="true" aria-controls="noteContent" aria-label="收起改动说明"><span id="noteVerb">收起</span></button>
   </header>
-  <div id="noteContent" aria-live="polite" aria-atomic="true">
-    <h3 id="noteState"></h3>
-    <p id="noteWhy"></p>
-    <section id="noteEvents" aria-label="埋点事件" hidden>
+  <div id="noteContent">
+    <p><b>确认改价</b>提交前选择是否跳过用户确认。</p>
+    <p><b>不跳过</b>自动向用户推送最新检测报告。工程师 App 跳到<em>「确认检测报告」页</em>。用户同意后，工程师点击「开始服务」。</p>
+    <p><b>跳过确认</b>改价时跳过或单独跳过，均须选择原因，不再推送确认消息。工程师 App <em>返回首页</em>，重新进入工单时直达工单操作页。</p>
+    <p><b>工单操作日志</b>「跳过确认」记录跳过原因、操作人和时间。填写的「其他原因」仅保存在日志中。</p>
+    <section id="noteEvents" aria-label="埋点">
       <header>
-        <h3>埋点事件<span id="noteVersion"></span></h3>
+        <h3>埋点</h3>
         <button id="fieldToggle" type="button" aria-controls="eventFields" aria-expanded="false">查看字段</button>
       </header>
-      <div id="eventRows"></div>
+      <p>「后台改价成功」和「跳过确认成功」分别统计，同时操作各记一次。</p>
       <div id="eventFields" hidden>
-        <p><b>共同字段</b>　工单号、报价版本、操作时间。同一工单的同一版报价，每种事件只记一次。</p>
-        <p><b>后台改价成功</b>　改价前后的产品 ID、服务项 ID、单价（分）和数量。保存成功后，即使报告推送失败也计数。</p>
-        <p><b>跳过确认成功</b>　跳过时的产品 ID。取消、关闭弹窗或用户自行确认均不计数。</p>
+        <p><b>共同字段</b>工单号、报价版本、操作时间。同一工单同一版报价，每种事件只记一次。</p>
+        <p><b>后台改价成功</b>改价前后的产品 ID、服务项 ID、单价（分）和数量。</p>
+        <p><b>跳过确认成功</b>当前产品 ID、跳过原因编码，按编码统计跳过次数。</p>
       </div>
     </section>
   </div>
@@ -737,8 +767,8 @@ function quoteDetails(quote){
 function addPriceEvent(before,after,history=false){
  return track('price',{before:quoteDetails(before),after:quoteDetails(after)},history);
 }
-function addSkipEvent(){
- return track('skip',{productId:demoProductIds[D.saved.product]});
+function addSkipEvent(reasonCode){
+ return track('skip',{productId:demoProductIds[D.saved.product],reasonCode});
 }
 function record(type,content,operator='系统',time=new Date().toLocaleString('sv-SE',{hour12:false})){
  D.entries.unshift({type,content,operator,time});
@@ -752,7 +782,7 @@ const opt=(list,current,placeholder)=>'<option value="">'+placeholder+'</option>
 const valid=q=>q.items.length>0&&due(q)>=0;
 const canUsePrice=()=>current==='price'&&D.changeThePricePermit&&!legacy()&&!locked();
 const canSubmit=()=>canUsePrice()&&dirty()&&valid(D.draft);
-const canSkip=()=>canUsePrice()&&!dirty()&&D.status==='waiting'&&valid(D.saved);
+const canSkip=()=>canUsePrice()&&D.status==='waiting'&&valid(D.saved);
 const modal=$('opdialog'), area=$('dialogMain');
 const error=(msg)=>{$('dialogErr').textContent=msg};
 const locked=()=>D.key==='locked';
@@ -760,26 +790,29 @@ function infoQuote(q){
  const rows=q.items.map(i=>'<span>'+esc(i.name)+'</span><span>× '+i.q+'</span>').join('');
  return '<div class="skipItems">'+rows+'</div><div class="skipAmount">用户应付<strong>'+yuan(due(q))+'</strong></div>';
 }
-function allow(){
- if(!modal.open||!modal.classList.contains('skipDialog')||!canSkip()||modal.dataset.workId!==D.orderId||+modal.dataset.version!==D.version){hide();notice('报价或权限有变化，请刷新。',true);return render()}
- hide();D.status='skip';$('tip').hidden=true;
- const ev=addSkipEvent();
- record('跳过确认',describe(D.saved)+'　用户应付 '+yuan(due(D.saved)),ev.operator,ev.time);
+function commitQuote(){
+ if(!modal.open||!modal.classList.contains('skipDialog'))return;
+ const editing=modal.dataset.mode==='price';
+ if(!(editing?canSubmit():canSkip())||modal.dataset.workId!==D.orderId||+modal.dataset.version!==D.version||
+    modal.dataset.quote!==serialize(editing?D.draft:D.saved)){
+  hide();render();notice('报价或权限有变化，请刷新。',true);return;
+ }
+ const {skip,reason,detail,ready}=quoteDecision();
+ if(!ready)return;
+ hide();
+ if(editing){
+  const old=D.saved;
+  D.version++;D.saved=copy(D.draft);D.status=skip?'skip':'waiting';
+  D.sent=skip?'未发送':'已发送';
+  logChange(old,D.saved,addPriceEvent(old,D.saved));
+  if(!skip)record('发送检测报告','发送方式：zmn_delivery_overhaul_check\n'+describe(D.saved)+'　用户应付 '+yuan(due(D.saved)));
+ }
+ if(skip){
+  D.status='skip';
+  const ev=addSkipEvent(skipReasonCodes.get(reason));
+  record('跳过确认','跳过原因：'+reason+(detail?'\n其他原因：'+detail:'')+'\n'+D.saved.product+'　'+describe(D.saved)+'　用户应付 '+yuan(due(D.saved)),ev.operator,ev.time);
+ }
  render();toast('操作成功');
-}
-function sendReport(){
- D.sent='已发送';
- record('发送检测报告','发送方式：zmn_delivery_overhaul_check');
- render();
-}
-function save(){
- if(!canSubmit())return;
- const old=D.saved;
- D.version++;D.saved=copy(D.draft);D.status='waiting';
- const ev=addPriceEvent(old,D.saved);
- logChange(old,D.saved,ev);
- sendReport();
- toast('操作成功');
 }
 const extras=[box,freight,item('simple','简单维修',15600,'台'),item('line','线路修复',22900,'台'),item('cable','更换电源线',21800,'条'),repair];
 function originalCatalog(){
@@ -855,8 +888,8 @@ function summary(q){
 function actionbar(q){
  const actions=legacy()
    ?btn('legacy','确认','primary',locked()||!valid(q)?'disabled':'')
-   :btn('submit','确认改价','primary',canSubmit()?'':'disabled')+
-    btn('skip','跳过确认','btn',canSkip()?'':'disabled');
+   :btn('submit','确认改价','primary',canUsePrice()?'':'disabled')+
+    btn('skip','跳过确认','btn',canUsePrice()?'':'disabled');
  return '<div id="actions">'+btn('cancel','取消')+actions+'</div>';
 }
 function mainInfo(){
@@ -867,7 +900,7 @@ function mainInfo(){
 function render(){
  header();stage.className=current;
  if(current==='price')mainInfo();else if(current==='detail')detailPage();else if(current==='list')listing();else existingPage(current);
- measure();syncNote();
+ measure();$('changeNote').dataset.page=current;
 }
 function page(k,keepPos=false){
  if(k==='price'&&(!D.changeThePricePermit||locked()&&!hasPrice))return;
@@ -880,6 +913,7 @@ function page(k,keepPos=false){
  render();if(!keepPos)stage.scrollTop=0;
 }
 function navigate(key){
+ if(!key)key='pending';
  if(!cases.includes(key)&&!['detail','base','list','beforeDetail'].includes(key))key='detail';
  scene=key;otherTabs.clear();
  hide();closeQuick();collapse();$('tip').hidden=true;
@@ -895,6 +929,10 @@ function openForm(title,body,ok,action,extra=''){
   closeQuick();collapse();
   if(!modal.open)openedBy=document.activeElement;
   modal.className=extra;
+  if(modal.classList.contains('catalog')){
+   catalogNoteState={folded:note.classList.contains('folded'),scroll:noteContent.scrollTop};
+   setNoteFolded(true);
+  }
   $('dialogTitle').textContent=title;area.innerHTML=body;
   $('dialogActions').innerHTML=(action&&action!=='saveitems'?btn('dismiss','取消'):'')+btn(action||'dismiss',ok||'关闭','primary');
   error('');$('shade').hidden=false;
@@ -905,17 +943,74 @@ function openForm(title,body,ok,action,extra=''){
 function hide(){
  if(!modal.open)return;
  modal.close();modal.removeAttribute('aria-describedby');$('shade').hidden=true;stage.inert=false;$('tgBody').querySelector('.tabs').inert=false;
+ if(catalogNoteState){
+  setNoteFolded(catalogNoteState.folded);
+  noteContent.scrollTop=catalogNoteState.scroll;
+  catalogNoteState=null;
+ }
  if(openedBy?.isConnected)openedBy.focus({preventScroll:true});
 }
 function modified(){hide();closeQuick();notice('');render()}
-function skipForm(){
- if(!canSkip())return;
- clearTimeout(toastClock);
- notice('');
- modal.setAttribute('aria-describedby','skipEffect');
- openForm('跳过用户确认检测报告？','<p id="skipEffect">跳过后，无需用户确认本次报价，工程师即可继续服务。</p>'+infoQuote(D.saved),'确认跳过','allow','skipDialog');
- modal.dataset.version=D.version;modal.dataset.workId=D.orderId;
+const reasonGroups=[
+ ['用户不配合',[
+  ['不在现场','用户不在现场','USER_ABSENT'],['忙或赶时间','用户忙或赶时间，暂时无法操作','USER_BUSY'],
+  ['担心诈骗','用户担心链接诈骗','FRAUD_CONCERN'],['流程繁琐','用户觉得操作繁琐','PROCESS_COMPLEX']]],
+ ['操作受限',[
+  ['未收到消息','用户未收到确认消息','MESSAGE_MISSING'],['不会使用智能手机','用户不会使用智能手机','PHONE_DIFFICULTY'],['微信不可用','用户微信不可用','WECHAT_UNAVAILABLE']]],
+ ['重复确认',[
+  ['转单','转单后不愿重复确认','ORDER_TRANSFER'],['重新下单','重新下单后不愿重复确认','REORDER'],
+  ['修改产品','修改产品后不愿重复确认','PRODUCT_CHANGE'],['待件或拉修','待件或拉修后不愿重复确认','PARTS_OR_OFFSITE']]],
+ ['特殊情况',[
+  ['对公结算','对公结算，无法提前确认','CORPORATE_SETTLEMENT'],['系统异常','系统异常，无法完成确认','SYSTEM_ERROR']]]
+];
+// 原型使用固定示例编码，调整选项排序不改变统计口径。
+const skipReasonCodes=new Map(reasonGroups.flatMap(([,items])=>items.map(([,value,code])=>[value,code])));
+function reasonOptions(){
+ return '<fieldset id="reasonGroup"><legend>跳过原因</legend>'+
+  reasonGroups.map(([group,items])=>'<div class="reason-list"><span class="reason-label">'+esc(group)+'</span>'+
+   '<div class="reason-content">'+items.map(([label,value])=>
+    '<label class="reas-op" title="'+esc(value)+'"><input type="radio" name="skipReason" required value="'+esc(value)+'">'+esc(label)+'</label>'
+   ).join('')+'</div></div>').join('')+
+  '<div id="reasonOther"><label for="reasonDetail">其他原因</label>'+
+  '<textarea id="reasonDetail" rows="2" placeholder="请输入其他原因"></textarea></div></fieldset>';
 }
+function quoteForm(editing){
+ if(!canUsePrice())return;
+ if(editing&&!dirty())return notice('报价未变动，请先修改报价。',true);
+ if(!editing&&D.status!=='waiting'){
+  const msg={accepted:'用户已确认本次报价。',skip:'本次报价已跳过确认。',rejected:'用户已拒绝本次报价，不能跳过确认。'};
+  return notice(msg[D.status]||'当前报价无需跳过确认。',true);
+ }
+ const q=editing?D.draft:D.saved;
+ if(!valid(q))return notice(q.items.length?'用户应付金额不能为负数。':'请先添加服务项目。',true);
+ clearTimeout(toastClock);notice('');
+ Object.assign(modal.dataset,{mode:editing?'price':'skip',version:D.version,workId:D.orderId,quote:serialize(q)});
+ if(!editing)return showSkipReasons();
+ openForm('是否跳过用户确认检测报告？','','不跳过，推送检测报告','commitQuote','skipDialog skipQuestion');
+ modal.dataset.decision='send';
+ $('dialogActions').querySelector('[data-act="dismiss"]').outerHTML=btn('chooseSkip','跳过确认','skipLink');
+}
+function showSkipReasons(){
+ const editing=modal.dataset.mode==='price';
+ const effect=editing?'本次改价将跳过用户确认，不再推送确认消息。':
+  (dirty()?'仅跳过以下已保存报价的用户确认，未提交的改动将保留。':'跳过后，无需用户确认本次报价，工程师即可继续服务。');
+ openForm(editing?'跳过用户确认':'跳过用户确认检测报告？',
+  '<p id="skipEffect">'+effect+'</p>'+(editing?'':infoQuote(D.saved))+reasonOptions(),
+  '确认跳过','commitQuote','skipDialog');
+ modal.dataset.decision='skip';
+ modal.setAttribute('aria-describedby','skipEffect');
+ $('dialogActions').querySelector('.primary').disabled=true;
+}
+function quoteDecision(){
+ const skip=modal.dataset.decision==='skip';
+ const reason=skip?(area.querySelector('input[name=skipReason]:checked')?.value||''):'';
+ const detail=skip?$('reasonDetail').value.trim():'';
+ const ready=skip?skipReasonCodes.has(reason):modal.dataset.mode==='price'&&modal.dataset.decision==='send';
+ return {skip,reason,detail,ready};
+}
+area.addEventListener('change',e=>{
+ if(e.target.name==='skipReason')$('dialogActions').querySelector('.primary').disabled=!quoteDecision().ready;
+});
 function product(){
  const now=D.draft.product;
  const products=[...new Set([now,'冰柜维修（＜300L）','冰箱维修','水管安装、维修（明管）','家用电路','380V电路维修.'])];
@@ -1130,9 +1225,10 @@ function action(code,el){
  }
  if(a==='cancel')return releasePrice();
  if(locked())return;
- if(a==='submit')return save();
- if(a==='skip')return skipForm();
- if(a==='allow')return allow();
+ if(a==='submit')return quoteForm(true);
+ if(a==='skip')return quoteForm(false);
+ if(a==='chooseSkip')return showSkipReasons();
+ if(a==='commitQuote')return commitQuote();
  if(a==='add')return add();
  if(a==='group'){
   currentGroup=el.dataset.group;
@@ -1181,129 +1277,29 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('resize',()=>{measure();collapse()});
 stage.addEventListener('scroll',()=>{if($('quick'))quickPlacement();if(!pop.hidden)collapse()});
 
-// 说明只读取原型的当前状态，不修改报价，也不生成业务事件。
 const note=$('changeNote'),noteToggle=$('noteToggle'),noteContent=$('noteContent');
-function detailLogVisible(){
- const log=$('part13'),main=stage.querySelector('.detailMain');
- if(!log?.open||!main)return false;
- const part=log.getBoundingClientRect(),view=main.getBoundingClientRect();
- return part.top<view.bottom-46 && part.bottom>view.top;
-}
-function workNote(){
- if(current==='track')return ['跟单列表','本页流程不变','改价和跳过确认仍从工单的「改价格」入口办理。'];
- if(current==='finish')return ['工单完成','完工、验收和收款流程不变','跳过确认只跳过用户确认本次检测报告，不替代验收或付款。'];
- if(current==='detail'&&detailLogVisible()){
-  if(legacy())return ['现状 · 操作日志','共用「改价格」记录','改价和原样提交都记为「改价格」，仅凭操作名称无法区分。'];
-  const visible=D.logGroup===1||D.logGroup===3;
-  if(!visible)return ['操作日志','当前分类为「'+logGroups[D.logGroup]+'」','改价、发送检测报告和跳过确认的记录可在「全部」或「上门后」查看。'];
-  if(eventFor('skip'))return ['操作日志','已记录「跳过确认」','记录操作人、时间、服务项、数量和用户应付金额，不写入用户确认时间。'];
-  if(eventFor('price'))return ['操作日志','改价和推送分别记录','沿用「改价格」和「发送检测报告」记录。只有跳过成功才新增「跳过确认」记录。'];
-  return ['操作日志','新增「跳过确认」记录','只有后台成功跳过才记一条。取消弹窗或用户自行确认都不记录为跳过。'];
- }
- const list=current==='list',pageName=list?(lastOpen==='orderOperations'?'工单操作':'工单管理'):'工单详情';
- if(list&&$('workRow')?.hidden)return [pageName,'未查到工单','当前没有可操作的工单。查询到工单后，从该行的操作菜单进入「改价格」。'];
- if(!D.changeThePricePermit)return [pageName,'无「改价格」权限','工单列表和详情均不展示该入口，无法改价或跳过确认。'];
- if(locked())return [pageName,'该工单已完成验收','「改价格」入口不可用，不能改价或跳过确认。'];
- const entry=list?'在工单行的「···」中选择「改价格」。':'从「上门后操作」进入「改价格」。';
- if(legacy())return ['现状 · '+pageName,'改价和放行共用一个入口',entry+'无论是否改价，都用「确认」放行。'];
- if(hasPrice&&dirty())return [pageName,'报价有未保存的改动','本页仍显示已保存的工单信息。切回「改价格」可继续编辑，改动提交前不能跳过确认。'];
- if(D.status==='skip')return [pageName,'后台已跳过本次报价确认','工程师可继续服务。工单详情的操作日志中可查看「跳过确认」记录。'];
- return [pageName,'改价和跳过确认沿用同一入口',entry+'原「确认」拆为「确认改价」和「跳过确认」。'];
-}
-function editNote(){
- const after=legacy()?'返回后仍用「确认」提交。':'点击「确认改价」后才会重发检测报告。';
- if($('quick'))return ['修改数量','数量变化也算改价','「确定」只更新本页数量。'+after];
- if(modal.classList.contains('catalog')){
-  const count=draftSet.filter(v=>v.on).length;
-  return ['添加服务项目','已选 '+count+' 项，尚未提交报价','「保存」只更新服务项。'+after];
- }
- if(modal.classList.contains('confirmDialog'))return ['删除服务项目','删除只影响当前编辑的报价','删除后需保留至少一个服务项才能提交。'+after];
- return ['修改产品信息','更换产品也算改价',legacy()?after:'即使应付金额相同，更换产品也需点击「确认改价」，重发检测报告。'];
-}
-function priceNote(){
- const saved=yuan(due(D.saved)),draft=yuan(due(D.draft)),edited=!!eventFor('price');
- const pageName=legacy()?'现状 · 改价格':'改价格';
- if(locked())return [pageName,'该工单已完成验收','不允许再调整报价或跳过确认。'];
- if(modal.open&&modal.classList.contains('skipDialog')){
-  return ['跳过确认','核对'+(edited?'改价后的报价 ':'原报价 ')+saved,'点击「确认跳过」后，工程师无需等待用户确认即可继续服务。取消或关闭弹窗，报价仍待用户确认。'];
- }
- if(modal.open||$('quick'))return editNote();
- if(!valid(D.draft))return [pageName,'报价暂不能提交',(!D.draft.items.length?'请至少保留一个服务项。':'优惠后应付金额不能为负。')+(legacy()?'':'校验通过前不能改价或跳过确认。')];
- if(legacy()){
-  if(!dirty()&&D.entries.some(e=>e.type==='改价格'))return [pageName,'已通过「确认」放行','操作日志记为「改价格」，用户无需再次确认。'];
-  return [pageName,dirty()?'修改报价后可直接放行':'不改价也能直接放行','原「确认」同时用于改价和原样提交。两种操作都记为「改价格」，无需用户再次确认。'];
- }
- if(canSubmit()){
-  const same=due(D.saved)===due(D.draft);
-  return [pageName,same?'报价内容已变，应付仍为 '+draft:'未保存　'+saved+' → '+draft,
-   (same?'金额相同也需重新确认。':'有未保存的改动，「跳过确认」置灰。')+'点击「确认改价」保存并重发检测报告。'];
- }
- if(canSkip()){
-  if(D.sent==='发送失败')return [pageName,'检测报告发送失败','当前报价 '+saved+' 仍待用户确认。发送失败不会自动放行，可单独操作「跳过确认」。'];
-  if(edited)return [pageName,'新报价 '+saved+' 待用户确认','检测报告已重发，工程师仍需等待。若要放行，需在本页单独点击「跳过确认」。'];
-  return [pageName,'原报价 '+saved+' 待用户确认','报价未变，「确认改价」置灰。点击「跳过确认」先核对报价，不会立即放行。'];
- }
- if(D.status==='skip')return [pageName,(edited?'新报价 ':'原报价 ')+saved+' 已跳过确认','工程师可继续服务。系统记录「跳过确认」，不写入用户确认时间。本次报价不能重复跳过。'];
- if(D.status==='rejected')return [pageName,'用户已拒绝当前报价','禁止跳过确认。重新讲解后请用户确认，或按用户意愿放弃维修。'];
- if(D.status==='accepted')return [pageName,'用户已确认报价 '+saved,'当前报价无需跳过。再次改价后，系统会重发检测报告，原确认不适用于新报价。'];
- return [pageName,'当前报价不可操作','请核对工单状态及改价格权限。'];
-}
-function eventNote(){
- if(!canUsePrice())return {rows:'',version:''};
- const editing=dirty()||$('quick')||(modal.open&&!modal.classList.contains('skipDialog'));
- const skipping=modal.open&&modal.classList.contains('skipDialog');
- const priceEvent=!editing&&eventFor('price'),skipEvent=!editing&&eventFor('skip');
- const row=(type,recorded,rule)=>
-   '<div class="eventRow">'+eventTitles[type]+'<span'+(recorded?' class="recorded"':'')+'>'+
-   (recorded?'已记录 1 次':rule)+'</span></div>';
- return {
-  version:priceEvent||skipEvent?' · 第 '+D.version+' 版报价':'',
-  rows:row('price',priceEvent,!editing&&(skipping||D.status==='skip')?'未触发':'保存改动后记 1 次')+
-       row('skip',skipEvent,editing?'改价不触发':canSkip()?'确认跳过并放行后记 1 次':'未触发')
- };
-}
-function showEventFields(open){
- $('noteWhy').hidden=$('eventRows').hidden=open;
- $('eventFields').hidden=!open;
- $('fieldToggle').setAttribute('aria-expanded',String(open));
- $('fieldToggle').textContent=open?'收起字段':'查看字段';
- noteContent.scrollTop=0;
-}
-$('fieldToggle').addEventListener('click',()=>showEventFields($('eventFields').hidden));
-function syncNote(){
- const [pageName,title,text]=current==='price'?priceNote():workNote();
- const {rows,version}=eventNote();
- if(note.dataset.page!==current)note.dataset.page=current;
- if($('notePage').textContent===pageName&&$('noteState').textContent===title&&$('noteWhy').textContent===text&&
-    $('eventRows').innerHTML===rows&&$('noteVersion').textContent===version)return;
- $('notePage').textContent=pageName;
- $('noteState').textContent=title;
- $('noteWhy').innerHTML=esc(text).replace(/「(?:确认改价|跳过确认|确认跳过)」/g,'<span class="noteChange">$&</span>');
- $('noteEvents').hidden=!rows;
- $('noteVersion').textContent=version;
- $('eventRows').innerHTML=rows;
- showEventFields(false);
-}
-noteToggle.addEventListener('click',()=>{
- const folded=note.classList.toggle('folded'),verb=folded?'展开':'收起';
+$('fieldToggle').addEventListener('click',e=>{
+ const fields=$('eventFields');
+ fields.hidden=!fields.hidden;
+ e.currentTarget.setAttribute('aria-expanded',String(!fields.hidden));
+ e.currentTarget.textContent=fields.hidden?'查看字段':'收起字段';
+ if(!fields.hidden)fields.scrollIntoView({block:'nearest'});
+});
+let catalogNoteState=null;
+function setNoteFolded(folded){
+ note.classList.toggle('folded',folded);
+ const verb=folded?'展开':'收起';
  noteToggle.setAttribute('aria-expanded',String(!folded));
  noteToggle.setAttribute('aria-label',verb+'改动说明');
  $('noteVerb').textContent=folded?'展开改动说明':verb;
  noteContent.hidden=folded;
-});
+}
+noteToggle.addEventListener('click',()=>setNoteFolded(!note.classList.contains('folded')));
 new ResizeObserver(()=>{
  const box=note.getBoundingClientRect();
+ document.documentElement.style.setProperty('--note-width',Math.ceil(box.width)+'px');
  document.documentElement.style.setProperty('--note-space',Math.ceil(innerHeight-box.top)+'px');
 }).observe(note);
-// 多数状态随页面重绘；弹窗、局部编辑及日志筛选也会单独变化。
-for(const type of ['click','change','keydown'])document.addEventListener(type,syncNote);
-stage.addEventListener('scroll',e=>{
- if(e.target.matches('.detailMain'))syncNote();
-},true);
-stage.addEventListener('toggle',e=>{if(e.target.matches('.detailSection'))syncNote()},true);
-stage.addEventListener('scroll',()=>{if(current==='list')syncNote()});
-window.addEventListener('resize',syncNote);
-
 window.addEventListener('hashchange',()=>navigate(location.hash.slice(1)));
 navigate(location.hash.slice(1));
 })();
