@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>合并上门共用录音</title>
+<title>同用户多工单录音</title>
 <style>
-:root{--canvas-width:1600px;--canvas-bg:#fff;--paper:#fff;--ink:#3d3d3d;--plan-heading:#1a1a1a;--line:#797979;--muted:#666;--red:#d9001b;--blue:#2468f2;--rule:#d7d7d7;font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--canvas-bg)}
+:root{--canvas-width:1376px;--canvas-bg:#fff;--paper:#fff;--ink:#3d3d3d;--plan-heading:#1a1a1a;--line:#797979;--muted:#666;--red:#d9001b;--blue:#2468f2;--rule:#d7d7d7;font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--canvas-bg)}
 /* Prefer the named system cuts when a second PingFang family maps Heavy to 400. */
 @font-face{font-family:"Plan PingFang SC";src:local("PingFangSC-Regular"),local("PingFang SC Regular");font-weight:400}
 @font-face{font-family:"Plan PingFang SC";src:local("PingFangSC-Medium"),local("PingFang SC Medium");font-weight:500}
@@ -18,7 +18,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--canvas-bg,#fff)}
 #canvas :is(h1,h2,h3,p,li,th,td,.node,.edge-label,.rule-box,svg text){user-select:text;-webkit-user-select:text;cursor:text}
 #canvas{font:400 17px/1.72 var(--plan-sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;width:var(--canvas-width);padding:36px 48px 64px;position:relative;background:transparent;border:0;box-shadow:none}
-/* MDViewer classic. Keep embedded product UI on its own styles. */
+/* UI 规范。嵌入的业务界面沿用自身样式。 */
 :where(#canvas) :is(h1,h2,h3,h4):not(:where([data-plan-ui],[data-plan-ui] *)){font-family:var(--plan-serif);font-weight:600;line-height:1.3;letter-spacing:-.01em;color:var(--plan-heading)}
 :where(#canvas) h1:not(:where([data-plan-ui],[data-plan-ui] *)){font-size:2.2em;letter-spacing:-.02em;margin:0 0 36px}
 :where(#canvas) h2:not(:where([data-plan-ui],[data-plan-ui] *)){font-size:1.6em;margin:0 0 22px}
@@ -40,21 +40,27 @@ p{margin:0 0 12px}ol,ul{margin:0;padding-left:24px}li+li{margin-top:8px}
 .section-fold>summary:focus-visible{outline:2px solid #315f91;outline-offset:4px}
 .canvas-row{display:flex;align-items:flex-start;gap:40px}.canvas-row>*{flex-shrink:0}
 .flow-compare{display:grid;grid-template-columns:repeat(2,max-content);width:max-content;gap:48px;align-items:start;background:transparent}.flow-compare>*{min-width:0;background:transparent}
-.arrow-row{display:flex;align-items:center;width:max-content;gap:14px;background:transparent}.arrow-step{flex:0 0 auto;min-width:180px;max-width:320px;display:flex;align-items:center;justify-content:center;padding:12px 16px;border:1px solid var(--line);background:var(--paper);text-align:center;font-size:14px;line-height:1.55;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;cursor:text}
-.arrow-connector{width:32px;height:20px;flex:none;fill:none;stroke:var(--line);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.text-block{max-width:1200px;overflow-wrap:anywhere}.rule-box{background:var(--paper);padding:18px 22px;border:1px dashed var(--rule);font-size:14px;overflow-wrap:anywhere}
+/* 评审流程图。业务原型、正文及表格保留各自样式。 */
+:root{--flow-ink:#202631;--flow-line:#505a68;--flow-red:#e00000;--flow-blue:#0050f5;--flow-divider:#b5bdc9;--flow-border:2px;--flow-stroke:1.75}
+@media(min-resolution:2dppx){:root{--flow-border:1.5px}}
+:where(.diagram,.arrow-row,.flow-compare,.rule-box){--red:var(--flow-red);--blue:var(--flow-blue);--line:var(--flow-line);color:var(--flow-ink)}
+.arrow-row{display:flex;align-items:center;width:max-content;gap:14px;background:transparent}
+.arrow-step,.node{display:flex;align-items:center;justify-content:center;border:var(--flow-border) solid var(--flow-line);background:var(--paper);color:var(--flow-ink);text-align:center;font-size:16px;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
+.arrow-step{flex:0 0 auto;min-width:180px;max-width:320px;padding:12px 16px;user-select:text;-webkit-user-select:text;cursor:text}
+.arrow-connector{width:32px;height:20px;flex:none;fill:none;stroke:var(--flow-line);stroke-width:var(--flow-stroke);stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.text-block{max-width:1200px;overflow-wrap:anywhere}
+.rule-box{background:var(--paper);padding:12px 16px;border:var(--flow-border) dashed var(--flow-line);font-size:15px;font-weight:500;line-height:1.48;text-wrap:pretty;overflow-wrap:anywhere}
+.rule-box::first-line{font-weight:600}
+.arrow-row+.rule-box,.diagram+.rule-box{margin-top:16px}
 .diagram{position:relative;background:transparent;flex-shrink:0;isolation:isolate}
 .connectors{position:absolute;inset:0;overflow:visible;pointer-events:none;z-index:0}
-.connectors>path,.connectors>polyline{fill:none;stroke:var(--line);stroke-width:1.25}
-.connectors>.changed{stroke:var(--red)}
-.node{position:absolute;display:flex;align-items:center;justify-content:center;padding:10px 16px;text-align:center;border:1px solid var(--line);background:var(--paper);font-size:14px;line-height:1.55;overflow:visible;z-index:1;overflow-wrap:anywhere}
-.node.start{border-radius:24px}.node.changed{color:var(--red);border-color:var(--red)}
-.node.decision{border:0;background:var(--line);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);padding:0}
-.node.decision:before{content:"";position:absolute;inset:1.5px;background:var(--paper);clip-path:inherit;z-index:-1}
-.node.decision span{display:block;max-width:68%;font-size:14px;line-height:1.45}
-.node.decision.changed{background:var(--red)}
-.edge-label{position:absolute;transform:translate(-50%,-50%);background:var(--canvas-bg);padding:0 6px;font-size:13px;line-height:1.5;z-index:2;white-space:nowrap}
-.edge-label.changed{color:var(--red)}
+.connectors>path,.connectors>polyline{fill:none;stroke:var(--flow-line);stroke-width:var(--flow-stroke)}
+.node{position:absolute;padding:6px 8px;overflow:visible;z-index:1}
+.node.start{border-radius:24px}
+.node.decision{border:0;background:var(--flow-line);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);padding:0;font-size:15px;font-weight:600;line-height:1.3}
+.node.decision:before{content:"";position:absolute;inset:0;background:var(--paper);clip-path:polygon(50% 1.95px,calc(100% - 4.2px) 50%,50% calc(100% - 1.95px),4.2px 50%);z-index:-1}
+.node.decision span{display:block;max-width:68%}
+.edge-label{position:absolute;transform:translate(-50%,-50%);background:var(--canvas-bg);padding:0 6px;color:var(--flow-ink);font-size:15px;font-weight:600;line-height:24px;z-index:2;white-space:nowrap}
 .rule-table{border-collapse:collapse;font-size:14px;text-align:left;table-layout:fixed}.rule-table th,.rule-table td{background:var(--paper);border:1px solid var(--rule);padding:10px 14px;vertical-align:top;overflow-wrap:anywhere}.rule-table th{background:#f2f2f2;font-weight:600}
 /* Each step keeps its reading width. Only the camera scales the board. */
 .screen-comparison{display:grid;width:max-content;grid-template-columns:repeat(var(--screen-columns,2),var(--screen-width,1120px));gap:36px var(--screen-gap,56px);align-items:start}
@@ -96,19 +102,18 @@ p{margin:0 0 12px}ol,ul{margin:0;padding-left:24px}li+li{margin-top:8px}
 .pending{color:var(--muted)}.changed-text{color:var(--red)}
 /* Cross-department plan: delivery-side changes red; other departments' changes blue. */
 .external-change-text{color:var(--blue)}
-.arrow-step.changed{color:var(--red);border-color:var(--red)}
-.node.changed.external-change,.arrow-step.changed.external-change{color:var(--blue);border-color:var(--blue)}
-.node.decision.changed.external-change{background:var(--blue)}
-.edge-label.changed.external-change{color:var(--blue)}
-.arrow-connector.changed{stroke:var(--red)}
-.connectors>.changed.external-change,.arrow-connector.changed.external-change{stroke:var(--blue)}
+:is(.node,.arrow-step,.rule-box,.edge-label,.connectors>path,.connectors>polyline,.arrow-connector).changed{--flow-accent:var(--flow-red)}
+:is(.node,.arrow-step,.rule-box,.edge-label,.connectors>path,.connectors>polyline,.arrow-connector).changed.external-change{--flow-accent:var(--flow-blue)}
+:is(.node,.arrow-step,.rule-box,.edge-label).changed{color:var(--flow-accent);border-color:var(--flow-accent)}
+.node.decision.changed{background:var(--flow-accent)}
+.connectors>.changed,.arrow-connector.changed{stroke:var(--flow-accent)}
 @media print{body{background:#fff}#canvas{padding:20px}.section{break-inside:avoid}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
 <style id="plan-view-style">
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 #plan-stage{position:fixed;inset:0;overflow:hidden;touch-action:none;overscroll-behavior:none;background:var(--canvas-bg,#fff)}
 #plan-stage>#canvas{position:absolute;left:0;top:0;margin:0;transform-origin:0 0;background:transparent;border:0;box-shadow:none}
-#canvas :is(h1,h2,h3,h4,p,li,th,td,code,figcaption,.node,.edge-label,.lane-head,.line-note,.rule,svg text){user-select:text;-webkit-user-select:text;cursor:text}
+#canvas :is(h1,h2,h3,h4,p,li,th,td,code,figcaption,.node,.arrow-step,.edge-label,.lane-head,.line-note,.rule,svg text){user-select:text;-webkit-user-select:text;cursor:text}
 #plan-stage.hand-mode,#plan-stage.hand-mode *{cursor:grab!important}#plan-stage.panning,#plan-stage.panning *{cursor:grabbing!important}
 #plan-tools{position:fixed;z-index:100}
 .plan-toolbar{
@@ -151,23 +156,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 #canvas iframe{touch-action:auto}.modal-body,dialog,[data-scrollable]{overscroll-behavior:contain}
 @media print{html,body{height:auto;overflow:visible}#plan-stage{position:static;overflow:visible;background:none}#plan-stage>#canvas{position:relative;transform:none!important}#plan-tools{display:none}}
 </style>
-<style id="plan-image-viewer-style">
-#canvas [data-image-preview]{cursor:zoom-in}
-#canvas button[data-image-preview]{display:block;max-width:100%;padding:0;border:0;background:transparent;line-height:0}
-#canvas [data-image-preview]:focus-visible{outline:2px solid #1762ba;outline-offset:4px}
-#plan-image-dialog{width:100vw;height:100vh;max-width:none;max-height:none;padding:0;margin:0;border:0;border-radius:0;overflow:hidden;background:transparent;color:#183039;color-scheme:light;overscroll-behavior:contain}
-#plan-image-dialog:focus{outline:none}
-#plan-image-dialog::backdrop{background:rgba(232,242,245,.32);backdrop-filter:blur(10px) saturate(1.05);-webkit-backdrop-filter:blur(10px) saturate(1.05)}
-#plan-image-dialog [hidden]{display:none!important}
-#plan-image-title{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-body:has(#plan-image-dialog[open]) #plan-tools{visibility:hidden}
-#plan-image-dialog .plan-image-tools{position:absolute;z-index:2}
-#plan-image-next[hidden]+.tool-divider{display:none}
-#plan-image-viewport{display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);place-items:center;position:absolute;inset:64px 0 0;overflow:hidden;touch-action:none;overscroll-behavior:contain;cursor:default}
-#plan-image-picture{display:block;max-width:none;max-height:none;user-select:none;-webkit-user-drag:none;pointer-events:none;box-shadow:0 16px 42px rgba(24,48,57,.15)}
-#plan-image-error{position:absolute;top:45%;width:100%;margin:0;text-align:center;color:#183039}
-@media print{#plan-image-dialog{display:none!important}#plan-image-dialog::backdrop{display:none}}
-</style>
+
 <style id="plan-montserrat">
 /*!
 Copyright 2024 The Montserrat.Git Project Authors (https://github.com/JulietaUla/Montserrat.git)
@@ -275,59 +264,55 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 </style>
-
-<style id="visit-layout">
-#canvas{padding-block:18px 32px}
-#canvas p{margin:0}
-#events strong,#stop strong{white-space:nowrap}
-#allocation p{text-wrap:balance}
-#rules .sub{text-wrap:balance}
-#canvas .section{margin:0}
-#canvas h1,#canvas h2,#canvas h3{margin:0}
-#canvas :is(b,strong,.sample){font-weight:600}
-#canvas .sub,#canvas .case{font-size:14px;color:var(--muted)}
-.focus,.context{display:flex;align-items:baseline;gap:28px}
-.focus p{color:var(--muted)}
-#canvas .heading{margin:18px 0 12px}
-.origins{display:grid;grid-template-columns:repeat(5,1fr);column-gap:28px}
-#canvas .origins p{margin-top:6px}
-.trigger{display:flex;align-items:baseline;gap:36px;margin:16px 0 18px;border-block:1px solid var(--rule);padding:12px 0}
-#canvas .sub{margin-top:6px}
-.spread{display:grid;grid-template-columns:956px 1fr;column-gap:40px}
-#canvas .journey{width:100%;margin:12px 0 6px;gap:10px}
-.journey .sample{flex:none;font-size:14px;line-height:1.65;width:105px}
-.journey .arrow-step{min-width:0;flex:1 0 auto;padding:9px 14px;white-space:nowrap}
-.journey .arrow-connector{width:28px}
-#canvas #example{margin-top:16px}
-#canvas #example h2{margin-bottom:7px}
-#canvas .ids{position:absolute;right:0;top:0;text-align:right;margin:0}
-.axis{position:relative;width:956px;height:210px;margin-top:10px;background:transparent;font-size:14px;line-height:1.4}
-.axis p,.axis i{position:absolute;white-space:nowrap}
-.axis i{pointer-events:none}
-.axis p{text-align:center}
-.axis .tick{transform:translateX(-50%);top:6px;color:var(--plan-heading);font-weight:600}
-.axis .tick span{display:block;font-weight:400}
-.axis .tick.hot span{font-weight:600}
-.axis .guide{top:51px;bottom:9px;border-left:1px dashed #c1c1c1}
-.axis .guide.hot{border-color:#555}
-.axis .key{left:0;line-height:28px;font-weight:600}
-.axis .step{line-height:28px;background:#e2e2e2;color:var(--plan-heading)}
-.axis .step.alt{background:#f2f2f2}
-.axis .step.dark{background:#dedede}
-.axis .dot{width:9px;height:9px;background:#383838;border-radius:50%;transform:translate(-50%,-50%)}
-.axis .sound{top:146px;height:10px;background:#525252}
-.axis .gap{line-height:28px;background:var(--paper);font-weight:500}
-.axis .gap:before,.axis .gap:after{content:"";display:inline-block;width:32px;border-top:1px dashed var(--line);vertical-align:middle;margin:0 10px}
-.axis .plan{line-height:26px;border-block:1px solid currentColor;background:var(--paper);font-weight:600;border-left:1px solid currentColor}
-.axis .plan.last{border-right:1px solid currentColor;border-left-style:dashed}
-.mini{display:flex;align-items:center;gap:16px;margin-top:10px;border-top:1px solid var(--rule);padding-top:11px;font-size:14px}
-.mini p{white-space:nowrap;text-align:center;line-height:1.65}
-.mini p.sample{text-align:left}
-.mini i{flex:1;position:relative;border-top:1px solid var(--line)}
-.mini i:after{content:'';position:absolute;right:1px;top:-5px;width:8px;height:8px;border:solid var(--line);border-width:1px 1px 0 0;transform:rotate(45deg);pointer-events:none}
-.mini i span{position:absolute;top:-25px;left:50%;transform:translateX(-50%);color:var(--ink);white-space:nowrap;font-style:normal;cursor:text;user-select:text}
-#canvas #rules h3{margin:17px 0 6px}
-#rules p{overflow-wrap:anywhere;text-wrap:pretty}
+<style id="recording-layout">
+.diagram{width:1080px;margin-bottom:24px}
+.node>span,.node .sub{display:block;white-space:nowrap}
+.plan-note{font-size:14px}
+.flow-note{position:absolute;white-space:nowrap}
+#scenarios{margin:0}
+.axis,.track{margin-left:144px;position:relative;width:936px}
+.axis{height:30px}
+.axis span{position:absolute;top:0;transform:translateX(-50%)}
+.axis span:first-child{transform:none}
+.axis span:last-child{transform:translateX(-100%)}
+.tracks{position:relative}
+.track{display:grid;grid-template-columns:repeat(24,1fr);height:40px;align-items:stretch}
+.track+.track{margin-top:7px}
+.track .label{position:absolute;right:calc(100% + 14px);width:130px;align-self:center}
+.bar,.segment,.mark{display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.bar,.segment{border:1px solid var(--flow-divider)}
+.a{grid-column:1/20;justify-content:space-between;padding:0 14px}
+.b{grid-column:7/25;justify-content:space-between;padding:0 14px}
+.mark{grid-column:20/25}
+.segment{grid-column:span 6;border-color:var(--flow-red)}
+.segment+.segment{border-left:0}
+.tracks:after{content:"";position:absolute;top:-3px;bottom:-3px;left:885px;border-left:var(--flow-border) dashed var(--flow-red);pointer-events:none}
+#scenarios figcaption{display:flex;justify-content:space-between;gap:16px;margin:9px 0 0 144px}
+button.doc-link{background-color:var(--paper)}
+button.doc-link:hover{background-color:#eef5ff}
+.api-sheet{margin:auto;width:min(660px,90vw);max-height:82vh;padding:28px 32px;border:var(--flow-border) solid var(--flow-line);font:400 17px/1.72 var(--plan-sans);background:var(--paper);color:var(--ink);overscroll-behavior:contain;user-select:text;-webkit-user-select:text}
+.api-sheet h3{font:600 1.28em/1.3 var(--plan-serif);color:var(--plan-heading);margin:0 0 22px}
+.api-sheet form{float:right;font-size:14px}
+.api-sheet p{margin:14px 0 0;overflow-wrap:anywhere}
+.api-sheet code{font:400 .86em/1.72 var(--plan-mono);overflow-wrap:anywhere}
+[data-selectable]{user-select:text;-webkit-user-select:text;cursor:text}
+</style>
+<style id="recording-lane-layout">
+.recording-layout{position:relative;width:1302px;margin:-14px 0 -22px -14px}
+#recording-flow{display:block;position:relative;width:1302px;height:820px;margin:0}
+#decision-flow{position:relative;width:1280px;height:1236px;margin:0}
+#recording-flow>.plan-note,#decision-flow>.plan-note{font:400 14px/1.72 var(--plan-sans)}
+#recording-flow>.lane-action,#decision-flow>.lane-action{display:inline-block;vertical-align:middle}
+</style>
+<style id="relation-placement">
+#doc-list #lookup-lanes{position:relative;width:560px;height:111px;margin:6px 0 0 16px;overflow:clip}
+#visit-relations{position:absolute;left:920px;top:44px;width:376px;margin:0}
+#visit-relations .relation-definition{margin-top:8px}
+#visit-relations .relation-example{margin-top:10px}
+#visit-relations .rule-table{width:100%;margin:12px 0 0}
+#visit-relations .rule-table :is(th,td){text-align:center}
+#visit-relations .relation-use{display:grid;grid-template-columns:5em 1fr;gap:10px;margin-top:10px}
+#visit-relations .relation-use b{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -339,92 +324,307 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button type="button" id="plan-fit" aria-label="适合宽度" title="适合宽度"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M2 4v12M18 4v12M5 10h10m-7-3-3 3 3 3m4-6 3 3-3 3"/></svg></button>
 </nav>
 <div id="plan-stage"><main id="canvas">
-
-<section class="section" id="scope" data-section="scope">
-<div class="focus"><h1>合并上门共用录音</h1><p>A 是上门源单，B 是合并单。先下单的也可能是 B。</p></div>
-<h2 class="heading">同一用户的多张工单从哪里来？</h2>
-<div class="origins" data-selectable>
-<div><h3>上门前分别下单</h3><p>灯具维修先下单<br>花洒安装先确认上门</p></div>
-<div><h3>同一主订单下有多单</h3><p>两张电路维修工单<br>分属两笔服务订单</p></div>
-<div><h3>工程师自加单</h3><p>开关插座工单上门后<br>工程师加了灯具维修单</p></div>
-<div><h3>机器人验券加单</h3><p>水管维修验券加单后<br>原单取消，新单收尾款</p></div>
-<div><h3>返修工单</h3><p>换气扇原单完结后<br>同一服务订单产生返修单</p></div>
+<h1 id="scope">同用户多工单录音</h1>
+<p>合并上门后，只要还有一张工单可录，就继续当前录音。每次录音归发起录音的工单，完整性按每张工单分别计算。</p>
+<section class="section" id="recording-rule" data-section="recording-rule">
+<h2><span>01</span>　合并上门后，A、B、C 怎么关联？</h2>
+<p class="detail plan-note" data-selectable><b>服务听记试点</b>　<code>RecordFlowSwitch.isSessionV2 = true</code> 时按以下流程判断，未命中时沿用原录音流程。</p>
+<div class="recording-layout">
+<div class="diagram" id="recording-flow" data-diagram="recording" data-spec="recording-swimlane-spec" role="group" aria-label="A 首次上门，B 合并上门，工单服务端保存关联，App 触发录音判断">
+<template shadowrootmode="open">
+<style id="recording-axureplan-flow-style">
+#recording-lanes{--flow-border:2px;position:relative;width:960px;height:820px;background:transparent;color:#202631;font-family:var(--plan-sans,"Montserrat","Plan PingFang SC",ui-sans-serif,-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif);-webkit-font-smoothing:antialiased}
+@media(min-resolution:2dppx){#recording-lanes{--flow-border:1.5px}}
+#recording-lanes .w,#recording-lanes .nt{box-sizing:border-box}
+#recording-lanes .w{position:absolute;overflow:visible}
+#recording-lanes .s{position:absolute;pointer-events:none}
+#recording-lanes :is(.tt,.ct,.nt,.lb,.band){cursor:text;user-select:text;-webkit-user-select:text}
+#recording-lanes :is(.ct,.band,.nt){display:flex;align-items:center;justify-content:center;width:100%;height:100%;text-align:center}
+#recording-lanes .ct{font-size:17px;font-weight:600;line-height:1.35}
+#recording-lanes .tt{font-size:20px;font-weight:600;line-height:1.3}
+#recording-lanes .band{writing-mode:vertical-rl;letter-spacing:10px;font-size:17px;font-weight:600;line-height:1.35}
+#recording-lanes .nt{position:relative;z-index:1;overflow-wrap:anywhere;font-size:16px;font-weight:500;line-height:1.4}
+#recording-lanes .s+.nt{font-size:15px;font-weight:600;line-height:1.3}
+#recording-lanes [data-flow-note] .nt{display:block;align-content:center;text-align:left;padding:8px 12px;font-size:15px;line-height:1.48;text-wrap:pretty}
+#recording-lanes [data-flow-note] .nt::first-line{font-weight:600}
+#recording-lanes .lb{display:inline-block;vertical-align:top;background:var(--canvas-bg,#fff);padding:0 6px;font-size:15px;font-weight:600;line-height:24px;text-align:center;white-space:nowrap}
+</style>
+<div id="recording-lanes">
+<div class="w" style="left:8px;top:120px;width:40px;height:244px;background:rgba(242,242,242,0.306)"><div class="band" data-selectable>首次上门</div></div>
+<div class="w" style="left:0;top:370px;width:960px;height:1px"><svg class="s" style="left:0;top:0;width:960px;height:1px" viewBox="0 0 960 1"><line x1="0" y1="0.5" x2="960" y2="0.5" stroke="#b5bdc9" stroke-dasharray="9,4"/></svg></div>
+<div class="w" style="left:8px;top:376px;width:40px;height:372px;background:rgba(242,242,242,0.306)"><div class="band" data-selectable>合并上门</div></div>
+<div class="w" style="left:0;top:754px;width:960px;height:1px"><svg class="s" style="left:0;top:0;width:960px;height:1px" viewBox="0 0 960 1"><line x1="0" y1="0.5" x2="960" y2="0.5" stroke="#b5bdc9" stroke-dasharray="9,4"/></svg></div>
+<div class="w" style="left:486px;top:44px;width:1px;height:756px;background:#b5bdc9"></div>
+<div class="w" style="left:100px;top:44px;width:352px;height:50px;background:#f2f2f2"><div class="ct" data-selectable>工程师 App</div></div>
+<div class="w" style="left:520px;top:44px;width:352px;height:50px;background:#f2f2f2"><div class="ct" data-selectable>工单服务端</div></div>
+<div class="w" style="left:0;top:0;width:960px;height:820px;pointer-events:none"><svg class="s" style="left:0;top:0;width:960px;height:820px" viewBox="0 0 960 820"><path d="M 412 184 L 478.5 184 L 478.5 184 L 545 184" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="536,179 536,189 545,184" fill="#505a68"/><path d="M 696 224 L 696 250 L 276 250 L 276 276" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="271,267 281,267 276,276" fill="#505a68"/><path d="M 276 348 L 276 376.5 L 276 376.5 L 276 405" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="271,396 281,396 276,405" fill="#505a68"/><path d="M 412 440 L 481.5 440 L 481.5 440 L 551 440" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="542,435 542,445 551,440" fill="#505a68"/><path d="M 696 479 L 696 505.5 L 696 505.5 L 696 532" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="691,523 701,523 696,532" fill="#e00000"/><path d="M 696 604 L 696 634 L 276 634 L 276 649" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="271,640 281,640 276,649" fill="#e00000"/></svg></div>
+<div class="w" id="recording-node-visitA" data-node style="left:140px;top:144px;width:272px;height:80px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="recording-text-visitA" style="color:#202631;">在工单 A 确认上门<br>用户扫码授权录音</div></div>
+<div class="w" id="recording-node-verifyA" data-node style="left:545px;top:144px;width:302px;height:80px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="recording-text-verifyA" style="color:#202631;">核实 A 的服务状态和用户录音授权<br>返回录音配置</div></div>
+<div class="w" id="recording-node-startA" data-node style="left:126px;top:276px;width:300px;height:72px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="recording-text-startA" style="color:#202631;">A 可录时起录，录音归 A<br>否则等待，条件变化后重判</div></div>
+<div class="w" id="recording-node-startRule" data-node data-flow-note style="left:514px;top:263px;width:364px;height:98px;background:#ffffff;border:var(--flow-border) dashed #505a68"><div class="nt" data-selectable data-flow-anchor="recording-text-startRule" style="color:#202631;">扫码授权后起录<br>设备须可用。仅扫码授权起录免测距。<br>录音按配置时长分段上传。</div></div>
+<div class="w" id="recording-node-visitB" data-node style="left:140px;top:405px;width:272px;height:70px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="recording-text-visitB" style="color:#202631;">在工单 B 点击「确认上门」</div></div>
+<div class="w" id="recording-node-merge" data-node style="left:551px;top:401px;width:290px;height:78px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="recording-text-merge" style="color:#202631;">B 匹配到当天已上门的 A<br>合并上门成功</div></div>
+<div class="w" id="recording-node-mergeApi" data-node data-flow-note style="left:94px;top:501px;width:364px;height:114px;background:#ffffff;border:var(--flow-border) dashed #505a68"><div class="nt" data-selectable data-flow-anchor="recording-text-mergeApi" style="color:#202631;">合并上门　combinedVisit　<slot name="link-visit"></slot><br>传 B 的工单 ID 和服务订单 ID。<br>未匹配时，B 按普通流程确认上门。</div></div>
+<div class="w" id="recording-node-save" data-node style="left:552px;top:532px;width:288px;height:72px;background:#ffffff;border:var(--flow-border) solid #e00000;"><div class="nt" data-selectable data-flow-anchor="recording-text-save" style="color:#e00000;">保存合并上门关系<br>将 B 关联到上门源单 A</div></div>
+<div class="w" id="recording-node-saveInfo" data-node data-flow-note style="left:920px;top:527px;width:376px;height:114px;background:#ffffff;border:var(--flow-border) dashed #505a68"><div class="nt" data-selectable data-flow-anchor="recording-text-saveInfo" style="color:#202631;">保存合并关系　<slot name="link-save"></slot><br>工单服务端复用工单原单关系表，<br>拟增「合并上门」类型，App 无需另发请求。</div></div>
+<div class="w" id="recording-node-request" data-node style="left:126px;top:649px;width:300px;height:94px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="recording-text-request" style="color:#202631;">B 跳过上门扫码<br>点击「知道了，继续服务」<br>App 触发录音判断</div></div>
+<div class="w" id="recording-node-auth" data-node data-flow-note style="left:512px;top:646px;width:368px;height:100px;background:#ffffff;border:var(--flow-border) dashed #505a68"><div class="nt" data-selectable data-flow-anchor="recording-text-auth" style="color:#202631;">按用户 ID 判断录音授权<br>B 合并上门时沿用 A 的扫码用户 ID。<br>该用户的录音授权仍有效时，无需再次授权。</div></div>
+<div class="w" id="recording-node-visitScope" data-node data-flow-note style="left:920px;top:658px;width:376px;height:100px;background:#ffffff;border:var(--flow-border) dashed #505a68"><div class="nt" data-selectable data-flow-anchor="recording-text-visitScope" style="color:#202631;">上门源单和录音归属可以不同<br>即使 A 已完结，B 仍可能匹配到 A。<br>若 A 已停录，B 重新起录的录音归 B。</div></div>
 </div>
-<div class="trigger"><h3>什么时候合并上门？</h3><div><p>工程师在 B 单点「确认上门」时，系统查找该工程师当天已上门、用户电话和地址匹配的 A 单。</p>
-<p class="sub">B 须处于领单状态。电话至少一个相同，省、市、区县、街道一致。匹配成功跳过 B 单上门扫码，点「知道了，继续服务」。未匹配走原上门流程。</p></div></div></section>
-<div class="spread"><div class="examples"><section class="section" id="actions" data-section="actions"><div class="context"><h2>工程师怎么操作？</h2><p>抽查 38 对，其中 11 对均完结。B 确认上门时，5 对的 A 还没完结，6 对的 A 已完结。</p></div>
-<div class="journey arrow-row"><p class="sample">花洒与灯具<br>样本 28</p><p class="arrow-step"><span><b>17:16</b><br>A 发送检测报告</span></p><svg class="arrow-connector" viewBox="0 0 32 20" aria-hidden="true"><path d="M1 10H30 M24 4L30 10L24 16"/></svg><p class="arrow-step"><span><b>17:18</b><br>B 合并上门</span></p><svg class="arrow-connector" viewBox="0 0 32 20" aria-hidden="true"><path d="M1 10H30 M24 4L30 10L24 16"/></svg><p class="arrow-step"><span><b>17:20</b><br>B 发送检测报告</span></p><svg class="arrow-connector" viewBox="0 0 32 20" aria-hidden="true"><path d="M1 10H30 M24 4L30 10L24 16"/></svg><p class="arrow-step"><span><b>17:49</b><br>回到 A 再次发送检测报告</span></p></div>
-<p class="sub">两单都有尾款记录的 6 对均分别支付。日志能确认 App 操作顺序，无法判断现场先修了哪件。</p>
+</template>
+<span class="plan-note lane-action" slot="link-visit"><button type="button" class="doc-link" data-doc="visit" aria-haspopup="dialog" aria-controls="doc-visit">查看接口文档<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6m0-6-8 8m-1-7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></button></span><span class="plan-note lane-action" slot="link-save"><button type="button" class="doc-link" data-doc="save" aria-haspopup="dialog" aria-controls="doc-save">查看接口文档<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6m0-6-8 8m-1-7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></button></span>
+</div>
+<aside class="rule-box" id="visit-relations" aria-labelledby="visit-relations-title" data-for="recording-node-save">
+<b id="visit-relations-title" data-selectable>工单原单关系表</b>　<code data-selectable>serv_work_original_relation</code>
+<div class="relation-definition" data-selectable>已有「取消重复原单」「过保下单原单」两类。<br><span class="changed-text">拟新增「合并上门」类型，原工单为上门源单。</span></div>
+<div class="relation-example" data-selectable><b>B 匹配到 A</b> 时，服务端直接取 A 的 <code>servWorkId</code>，<br>填入 B 这条记录的 <code>originalServWorkId</code>。</div>
+<div class="relation-example" data-selectable><b>C 匹配到 B</b> 时，服务端先查到 B 的上门源单 A，<br>再将 A 的工单 ID 填入 C 的原工单 ID。</div>
+<table id="visit-relation-table" class="rule-table" aria-label="合并上门后拟保存的两条工单关系" data-selectable>
+<thead><tr><th scope="col">工单 ID</th><th scope="col">原工单 ID</th><th scope="col">关系类型</th></tr></thead>
+<tbody>
+<tr><td>B</td><td>A</td><td class="changed-text">合并上门</td></tr>
+<tr><td>C</td><td>A</td><td class="changed-text">合并上门</td></tr>
+</tbody>
+</table>
+<div class="relation-use" data-selectable><b>判断续录</b><span>A 完结时，按 A 反查 B、C。<br>只要还有一张可录，就继续录音。</span></div>
+<div class="relation-use" data-selectable><b>计算完整性</b><span>若录音归 A，B 通过关联找到录音，<br>只计与 B 应录时段重叠的有效时长。</span></div>
+</aside>
+</div>
+<script type="application/json" id="recording-swimlane-spec">{"title":"","layout":"swimlane","comments":false,"colWidth":392,"rowHeight":128,"columns":["工程师 App","工单服务端"],"stages":[{"name":"首次上门","rows":2},{"name":"合并上门","rows":3}],"nodes":[{"id":"visitA","col":0,"row":0,"text":"在工单 A 确认上门\n用户扫码授权录音","w":272,"h":80,"type":"box"},{"id":"verifyA","col":1,"row":0,"text":"核实 A 的服务状态和用户录音授权\n返回录音配置","w":302,"h":80,"type":"box"},{"id":"startA","col":0,"row":1,"text":"A 可录时起录，录音归 A\n否则等待，条件变化后重判","w":300,"h":72,"type":"box"},{"id":"startRule","col":1,"row":1,"text":"扫码授权后起录\n设备须可用。仅扫码授权起录免测距。\n录音按配置时长分段上传。","w":364,"h":98,"type":"note","dy":0},{"id":"visitB","col":0,"row":2,"text":"在工单 B 点击「确认上门」","w":272,"h":70,"type":"box"},{"id":"merge","col":1,"row":2,"text":"B 匹配到当天已上门的 A\n合并上门成功","w":290,"h":78,"type":"box"},{"id":"mergeApi","col":0,"row":3,"text":"合并上门　combinedVisit\n传 B 的工单 ID 和服务订单 ID。\n未匹配时，B 按普通流程确认上门。","w":364,"h":114,"type":"note","doc":"visit","dy":-10},{"id":"save","col":1,"row":3,"text":"保存合并上门关系\n将 B 关联到上门源单 A","w":288,"h":72,"type":"box","color":"red"},{"id":"saveInfo","col":1,"row":3,"text":"保存合并关系\n工单服务端复用工单原单关系表，\n拟增「合并上门」类型，App 无需另发请求。","w":376,"h":114,"type":"note","doc":"save","dx":412,"dy":16},{"id":"request","col":0,"row":4,"text":"B 跳过上门扫码\n点击「知道了，继续服务」\nApp 触发录音判断","w":300,"h":94,"type":"box","dy":0},{"id":"auth","type":"note","col":1,"row":4,"w":368,"h":100,"dy":0,"text":"按用户 ID 判断录音授权\nB 合并上门时沿用 A 的扫码用户 ID。\n该用户的录音授权仍有效时，无需再次授权。"},{"id":"visitScope","type":"note","col":1,"row":4,"dx":412,"dy":12,"w":376,"h":100,"text":"上门源单和录音归属可以不同\n即使 A 已完结，B 仍可能匹配到 A。\n若 A 已停录，B 重新起录的录音归 B。"}],"edges":[{"from":"visitA","to":"verifyA","exit":"right","enter":"left"},{"from":"verifyA","to":"startA","exit":"bottom","enter":"top","via":250},{"from":"startA","to":"visitB","exit":"bottom","enter":"top"},{"from":"visitB","to":"merge","exit":"right","enter":"left"},{"from":"merge","to":"save","exit":"bottom","enter":"top","color":"red"},{"from":"save","to":"request","exit":"bottom","enter":"top","color":"red","via":634}]}</script>
+<script type="application/json" id="relation-lookup-spec">{"layout":"flow","comments":false,"width":576,"height":200,"nodes":[{"id":"member","type":"box","text":"合并单 B 或 C","w":164,"h":42,"x":88,"y":29},{"id":"source","type":"box","text":"上门源单 A","w":164,"h":42,"x":454,"y":29},{"id":"members","type":"box","text":"合并单 B 和 C","w":164,"h":42,"x":88,"y":84,"color":"red"},{"id":"root","type":"box","text":"上门源单 A","w":164,"h":42,"x":454,"y":84,"color":"red"}],"edges":[{"from":"member","to":"source","exit":"right","enter":"left","label":"正查"},{"from":"root","to":"members","exit":"left","enter":"right","label":"反查（拟增）","color":"red"}]}</script>
+<script>
+(() => {
+const host=document.getElementById('recording-flow');
+const fragment=host.querySelector('template[shadowrootmode]');
+if(!host.shadowRoot && fragment) host.attachShadow({mode:'open'}).append(fragment.content.cloneNode(true));
+})();
+</script>
 </section>
-<section class="section" id="example" data-section="example">
-<h2>A 完结时，B 还在等用户验收</h2>
-<p class="case">12 月 13 日 · 洗衣机维修　A、B 分别于 07:00 和 07:20 下单。09:41 A 上门，10:28 才创建 B 工单。</p>
-<div class="axis" role="group" aria-label="12 月 13 日从 B 合并上门到完结，A、B 两单实际节点与录音记录对照">
-<i class="guide" style="left:120.0px"></i><p class="tick" style="left:120.0px">10:31:02<span>B 合并上门</span></p>
-<i class="guide" style="left:392.279px"></i><p class="tick" style="left:392.279px">10:44:43<span>B 发起服务验收</span></p>
-<i class="guide hot" style="left:552.463px"></i><p class="tick hot" style="left:552.463px">10:52:46<span>A 完结</span></p>
-<i class="guide" style="left:727.571px"></i><p class="tick" style="left:727.571px">11:01:34<span>B 验收成功</span></p>
-<i class="guide" style="left:905.0px"></i><p class="tick" style="left:905.0px">11:10:29<span>B 完结</span></p>
-<p class="key" style="top:60px">首单 A</p>
-<p class="key" style="top:98px">合并单 B</p>
-<p class="key" style="top:137px">实际录音</p>
-<p class="key" style="top:174px">按方案</p>
-<p class="step" style="top:60px;left:120.0px;width:203.961px">维修中</p>
-<p class="step alt" style="top:60px;left:323.961px;width:228.502px">验收、支付</p>
-<p class="step" style="top:98px;left:120.0px;width:272.279px">上门检测报价、维修</p>
-<p class="step alt" style="top:98px;left:392.279px;width:335.292px">等待用户验收</p>
-<p class="step dark" style="top:98px;left:727.571px;width:177.429px">等待支付</p>
-<i class="dot" style="top:74px;left:552.463px"></i>
-<i class="dot" style="top:112px;left:905.0px"></i>
-<i class="sound" style="left:120.0px;width:1.658px"></i>
-<i class="sound" style="left:121.658px;width:76.278px"></i>
-<i class="sound" style="left:197.936px;width:22.552px"></i>
-<i class="sound" style="left:225.794px;width:98.167px"></i>
-<i class="sound" style="left:323.961px;width:2.321px"></i>
-<i class="sound" style="left:326.614px;width:47.425px"></i>
-<i class="sound" style="left:374.039px;width:18.240px"></i>
-<i class="sound" style="left:392.279px;width:158.857px"></i>
-<i class="sound" style="left:551.468px;width:1.990px"></i>
-<i class="sound" style="left:895.051px;width:9.949px"></i>
-<p class="gap" style="top:137px;left:553.458px;width:341.593px">17 分 10 秒无录音记录</p>
-<p class="plan changed-text" style="top:174px;left:120.0px;width:432.463px">B 合并时继续录音，不切单</p>
-<p class="plan last changed-text" style="top:174px;left:552.463px;width:352.537px">B 仍可录，继续录音 → B 完结后停录</p>
+<section class="section" id="recording-decision" data-section="recording-decision">
+<h2><span>02</span>　什么时候起录、续录或停录？</h2>
+<p class="plan-note" data-selectable><b>现有逻辑</b>　B 合并后，App 会判断是否起录或切单。进入 A 的完成页会停止归 A 的录音。<br><b class="changed-text">本次调整</b>　任一工单完结时，服务端检查同次上门的其他工单。只有全部工单都不可录，App 才结束当前录音。</p>
+<div class="diagram" id="decision-flow" data-diagram="recording-decision" data-spec="recording-decision-spec" role="group" aria-label="任一工单变化后，先判断是否还有可录工单，再按录音状态处理">
+<template shadowrootmode="open">
+<style id="rule-axureplan-flow-style">
+#decision-tree{--flow-border:2px;position:relative;width:1316px;height:1236px;background:transparent;color:#202631;font-family:var(--plan-sans,"Montserrat","Plan PingFang SC",ui-sans-serif,-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif);-webkit-font-smoothing:antialiased}
+@media(min-resolution:2dppx){#decision-tree{--flow-border:1.5px}}
+#decision-tree .w,#decision-tree .nt{box-sizing:border-box}
+#decision-tree .w{position:absolute;overflow:visible}
+#decision-tree .s{position:absolute;pointer-events:none}
+#decision-tree :is(.tt,.ct,.nt,.lb,.band){cursor:text;user-select:text;-webkit-user-select:text}
+#decision-tree :is(.ct,.band,.nt){display:flex;align-items:center;justify-content:center;width:100%;height:100%;text-align:center}
+#decision-tree .ct{font-size:17px;font-weight:600;line-height:1.35}
+#decision-tree .tt{font-size:20px;font-weight:600;line-height:1.3}
+#decision-tree .band{writing-mode:vertical-rl;letter-spacing:10px;font-size:17px;font-weight:600;line-height:1.35}
+#decision-tree .nt{position:relative;z-index:1;overflow-wrap:anywhere;font-size:16px;font-weight:500;line-height:1.4}
+#decision-tree .s+.nt{font-size:15px;font-weight:600;line-height:1.3}
+#decision-tree [data-flow-note] .nt{display:block;align-content:center;text-align:left;padding:8px 12px;font-size:15px;line-height:1.48;text-wrap:pretty}
+#decision-tree [data-flow-note] .nt::first-line{font-weight:600}
+#decision-tree .lb{display:inline-block;vertical-align:top;background:var(--canvas-bg,#fff);padding:0 6px;font-size:15px;font-weight:600;line-height:24px;text-align:center;white-space:nowrap}
+</style>
+<div id="decision-tree">
+<div class="w" style="left:0;top:0;width:1316px;height:1236px;pointer-events:none"><svg class="s" style="left:0;top:0;width:1316px;height:1236px" viewBox="0 0 1316 1236"><path d="M 192 86 L 192 157 L 469 157" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="460,152 460,162 469,157" fill="#e00000"/><path d="M 638 86 L 638 103.5 L 638 103.5 L 638 121" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="633,112 643,112 638,121" fill="#e00000"/><path d="M 1084 86 L 1084 157 L 807 157" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="816,152 816,162 807,157" fill="#e00000"/><path d="M 638 193 L 638 216 L 638 216 L 638 239" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="633,230 643,230 638,239" fill="#e00000"/><path d="M 638 313 L 638 334 L 638 334 L 638 355" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="633,346 643,346 638,355" fill="#e00000"/><path d="M 638 429 L 638 453.5 L 638 453.5 L 638 478" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="633,469 643,469 638,478" fill="#e00000"/><path d="M 496 546 L 422 546 L 422 546 L 348 546" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="357,541 357,551 348,546" fill="#e00000"/><path d="M 638 614 L 638 641.5 L 638 641.5 L 638 669" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="633,660 643,660 638,669" fill="#e00000"/><path d="M 502 736 L 427.5 736 L 427.5 736 L 353 736" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="362,731 362,741 353,736" fill="#505a68"/><path d="M 774 736 L 848.5 736 L 848.5 736 L 923 736" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="914,731 914,741 923,736" fill="#e00000"/><path d="M 638 803 L 638 831 L 638 831 L 638 859" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="633,850 643,850 638,859" fill="#e00000"/><path d="M 192 778 L 192 860 L 192 860 L 192 942" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="187,933 197,933 192,942" fill="#505a68"/><path d="M 1084 778 L 1084 860 L 1084 860 L 1084 942" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="1079,933 1089,933 1084,942" fill="#505a68"/><path d="M 319 1005 L 392.5 1005 L 392.5 1005 L 466 1005" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="457,1000 457,1010 466,1005" fill="#505a68"/><path d="M 957 1005 L 883.5 1005 L 883.5 1005 L 810 1005" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="819,1000 819,1010 810,1005" fill="#505a68"/><path d="M 192 1068 L 192 1092 L 192 1092 L 192 1116" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="187,1107 197,1107 192,1116" fill="#505a68"/><path d="M 1084 1068 L 1084 1092 L 1084 1092 L 1084 1116" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="1079,1107 1089,1107 1084,1116" fill="#505a68"/></svg></div>
+<div class="w" style="left:422px;top:534px;width:max-content;transform:translateX(-50%);height:24px"><div class="lb" data-selectable data-edge="can:stop" style="color:#e00000">否</div></div>
+<div class="w" style="left:638px;top:629.5px;width:max-content;transform:translateX(-50%);height:24px"><div class="lb" data-selectable data-edge="can:session" style="color:#e00000">是</div></div>
+<div class="w" style="left:427.5px;top:724px;width:max-content;transform:translateX(-50%);height:24px"><div class="lb" data-selectable data-edge="session:start" style="color:#202631">未录或已停录</div></div>
+<div class="w" style="left:848.5px;top:724px;width:max-content;transform:translateX(-50%);height:24px"><div class="lb" data-selectable data-edge="session:continue" style="color:#e00000">续段或恢复</div></div>
+<div class="w" style="left:638px;top:819px;width:max-content;transform:translateX(-50%);height:24px"><div class="lb" data-selectable data-edge="session:keep" style="color:#e00000">当前段录音中</div></div>
+<div class="w" style="left:392.5px;top:993px;width:max-content;transform:translateX(-50%);height:24px"><div class="lb" data-selectable data-edge="firstGate:blocked" style="color:#202631">否</div></div>
+<div class="w" style="left:883.5px;top:993px;width:max-content;transform:translateX(-50%);height:24px"><div class="lb" data-selectable data-edge="nextGate:blocked" style="color:#202631">否</div></div>
+<div class="w" style="left:192px;top:1080px;width:max-content;transform:translateX(-50%);height:24px"><div class="lb" data-selectable data-edge="firstGate:begin" style="color:#202631">是</div></div>
+<div class="w" style="left:1084px;top:1080px;width:max-content;transform:translateX(-50%);height:24px"><div class="lb" data-selectable data-edge="nextGate:resume" style="color:#202631">是</div></div>
+<div class="w" id="rule-node-join" data-node style="left:11px;top:10px;width:362px;height:76px;background:#ffffff;border:var(--flow-border) solid #505a68;border-radius:8px;"><div class="nt" data-selectable data-flow-anchor="rule-text-join" style="color:#202631;">B 合并上门后点击「知道了，继续服务」<br>或工程师进入另一张工单</div></div>
+<div class="w" id="rule-node-change" data-node style="left:457px;top:10px;width:362px;height:76px;background:#ffffff;border:var(--flow-border) solid #505a68;border-radius:8px;"><div class="nt" data-selectable data-flow-anchor="rule-text-change" style="color:#202631;">当前工单完结、取消生效、转待二次上门<br>或服务阶段发生变化</div></div>
+<div class="w" id="rule-node-segment" data-node style="left:903px;top:10px;width:362px;height:76px;background:#ffffff;border:var(--flow-border) solid #505a68;border-radius:8px;"><div class="nt" data-selectable data-flow-anchor="rule-text-segment" style="color:#202631;">录音达到分段时长<br>或录音中断后尝试恢复</div></div>
+<div class="w" id="rule-node-ask" data-node style="left:469px;top:121px;width:338px;height:72px;background:#ffffff;border:var(--flow-border) solid #e00000;"><div class="nt" data-selectable data-flow-anchor="rule-text-ask" style="color:#e00000;">App 只发一次请求<br>请工单服务端判断本次上门能否录音</div></div>
+<div class="w" id="rule-node-group" data-node style="left:469px;top:239px;width:338px;height:74px;background:#ffffff;border:var(--flow-border) solid #e00000;"><div class="nt" data-selectable data-flow-anchor="rule-text-group" style="color:#e00000;">按合并关系查出上门源单和合并单<br>只保留同一工程师本次上门的工单</div></div>
+<div class="w" id="rule-node-check" data-node style="left:469px;top:355px;width:338px;height:74px;background:#ffffff;border:var(--flow-border) solid #e00000;"><div class="nt" data-selectable data-flow-anchor="rule-text-check" style="color:#e00000;">逐单检查录音资格，汇总后返回<br>hasRecordableWork</div></div>
+<div class="w" id="rule-node-params" data-node data-flow-note style="left:0px;top:194px;width:384px;height:180px;background:#ffffff;border:var(--flow-border) dashed #e00000"><div class="nt" data-selectable data-flow-anchor="rule-text-params" style="color:#e00000;"><span style="color:#202631">getServWorkPageBtn</span>　<slot name="link-btn"></slot><br>新增参数 checkRecording = true。<br><span style="color:#202631">servWorkId 传当前工单 ID。</span><br>续段或恢复时传录音归属工单 ID。<br>A 正在录音，进入 B 时传 B，<br>另传 recordingServWorkId = A。</div></div>
+<div class="w" id="rule-node-scope" data-node data-flow-note style="left:892px;top:189px;width:384px;height:100px;background:#ffffff;border:var(--flow-border) dashed #e00000"><div class="nt" data-selectable data-flow-anchor="rule-text-scope" style="color:#e00000;">同次上门有 A、B、C 三单时<br>任一单状态或服务阶段变化，<br>或用户录音授权变化，都要重新判断。</div></div>
+<div class="w" id="rule-node-list" data-node data-flow-note style="left:892px;top:307px;width:384px;height:134px;background:#ffffff;border:var(--flow-border) dashed #e00000"><div class="nt" data-selectable data-flow-anchor="rule-text-list" style="color:#e00000;">查询合并关系　<slot name="link-list"></slot><br>A 完结，按 A 反查 B、C。<br>B 完结，先由 B 找 A，再查 A、C。<br>工单去重，未合并时只查本单。</div></div>
+<div class="w" id="rule-node-cross" data-node data-flow-note style="left:0px;top:384px;width:384px;height:100px;background:#ffffff;border:var(--flow-border) dashed #e00000"><div class="nt" data-selectable data-flow-anchor="rule-text-cross" style="color:#e00000;">跨单时判断是否同次上门（sameVisit）<br>同次上门，逐单检查录音资格。<br><span style="color:#202631">不同次上门，按原规则切单。</span></div></div>
+<div class="w" id="rule-node-rules" data-node data-flow-note style="left:892px;top:459px;width:384px;height:182px;background:#ffffff;border:var(--flow-border) dashed #505a68"><div class="nt" data-selectable data-flow-anchor="rule-text-rules" style="color:#202631;">同一张工单须同时满足四项　<slot name="link-check"></slot><br>已上门未完结　61 ≤ status &lt; 71<br>服务中　resultStatus = 10<br>非待二次上门　btnId ≠ 53<br>用户录音授权有效　recordingAuth = true<br>仅申请取消时，仍按当前状态判断。</div></div>
+<div class="w" id="rule-node-can" data-node style="left:496px;top:478px;width:284px;height:136px"><svg class="s" style="left:0;top:0;width:284px;height:136px" viewBox="0 0 284 136"><polygon points="142,1 283,68 142,135 1,68" fill="#ffffff" stroke="#e00000" stroke-width="1.75"/></svg><div class="nt" data-selectable data-flow-anchor="rule-text-can" style="color:#e00000;top:-2px;">同次上门至少有<br>一张工单可录吗？</div></div>
+<div class="w" id="rule-node-stop" data-node style="left:36px;top:507px;width:312px;height:78px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="rule-text-stop" style="color:#202631;">结束当前录音，上传末段<br>尚未起录则不启动录音</div></div>
+<div class="w" id="rule-node-session" data-node style="left:502px;top:669px;width:272px;height:134px"><svg class="s" style="left:0;top:0;width:272px;height:134px" viewBox="0 0 272 134"><polygon points="136,1 271,67 136,133 1,67" fill="#ffffff" stroke="#505a68" stroke-width="1.75"/></svg><div class="nt" data-selectable data-flow-anchor="rule-text-session" style="color:#202631;top:-1px;">App 当前录音<br>处于哪种状态？</div></div>
+<div class="w" id="rule-node-start" data-node style="left:31px;top:694px;width:322px;height:84px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="rule-text-start" style="color:#202631;">用本次起录工单的上门点测距<br>例如 A 已停录，B 可录时用 B 的坐标</div></div>
+<div class="w" id="rule-node-continue" data-node style="left:923px;top:694px;width:322px;height:84px;background:#ffffff;border:var(--flow-border) solid #e00000;"><div class="nt" data-selectable data-flow-anchor="rule-text-continue" style="color:#e00000;">沿用起录工单的上门点测距<br>若 A 起录，A 完结后仍用 A 的坐标</div></div>
+<div class="w" id="rule-node-keep" data-node style="left:499px;top:859px;width:278px;height:76px;background:#ffffff;border:var(--flow-border) solid #e00000;"><div class="nt" data-selectable data-flow-anchor="rule-text-keep" style="color:#e00000;">继续录音，不切单<br>录音仍归原起录工单</div></div>
+<div class="w" id="rule-node-firstGate" data-node style="left:65px;top:942px;width:254px;height:126px"><svg class="s" style="left:0;top:0;width:254px;height:126px" viewBox="0 0 254 126"><polygon points="127,1 253,63 127,125 1,63" fill="#ffffff" stroke="#505a68" stroke-width="1.75"/></svg><div class="nt" data-selectable data-flow-anchor="rule-text-firstGate" style="color:#202631;">设备正常且<br>距离达标？</div></div>
+<div class="w" id="rule-node-nextGate" data-node style="left:957px;top:942px;width:254px;height:126px"><svg class="s" style="left:0;top:0;width:254px;height:126px" viewBox="0 0 254 126"><polygon points="127,1 253,63 127,125 1,63" fill="#ffffff" stroke="#505a68" stroke-width="1.75"/></svg><div class="nt" data-selectable data-flow-anchor="rule-text-nextGate" style="color:#202631;">设备正常且<br>距离达标？</div></div>
+<div class="w" id="rule-node-blocked" data-node style="left:466px;top:964px;width:344px;height:82px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="rule-text-blocked" style="color:#202631;">未起录则等待，续段时中断<br>恢复失败仍保持中断，条件恢复后重判</div></div>
+<div class="w" id="rule-node-begin" data-node style="left:33px;top:1116px;width:318px;height:80px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="rule-text-begin" style="color:#202631;">由可录工单发起新录音<br>B 起录就归 B，空档不补录</div></div>
+<div class="w" id="rule-node-resume" data-node style="left:925px;top:1116px;width:318px;height:80px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="rule-text-resume" style="color:#202631;">续录或恢复，录音归属不变<br>A 起录就仍归 A</div></div>
 </div>
-<p class="sub notes">样本 38　10:52:49 至 11:09:59 两单均无录音记录，原因未确认。方案假设两单均符合录音条件。</p>
-<p class="sub ids">源单 A　6133320045494091392<br>合并单 B　6133323329111974017</p>
-<div class="mini" role="group" aria-label="B 仅领单时不延长 A 的录音">
-<p class="sample">先后操作 · 工程师自加单<br>12 月 12 日 · 样本 31</p>
-<p>15:35:18 创建 B 工单<br>15:35:46 B 领单</p><i></i>
-<p>15:36:45<br>A 完结，<strong class="changed-text">按方案停录</strong></p><i><span data-selectable>23 秒后</span></i>
-<p>15:37:08<br>B 合并上门，<strong class="changed-text">符合条件再起录</strong></p>
+</template>
+<span class="plan-note lane-action" slot="link-btn"><button type="button" class="doc-link" data-doc="btn" aria-haspopup="dialog" aria-controls="doc-btn">查看接口文档<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6m0-6-8 8m-1-7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></button></span><span class="plan-note lane-action" slot="link-list"><button type="button" class="doc-link" data-doc="list" aria-haspopup="dialog" aria-controls="doc-list">查看接口文档<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6m0-6-8 8m-1-7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></button></span><span class="plan-note lane-action" slot="link-check"><button type="button" class="doc-link" data-doc="check" aria-haspopup="dialog" aria-controls="doc-check">查看接口文档<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6m0-6-8 8m-1-7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></button></span>
+</div>
+<script type="application/json" id="recording-decision-spec">{"title":"","layout":"flow","comments":false,"width":1280,"nodes":[{"id":"join","x":192,"y":48,"w":362,"h":76,"type":"start","text":"B 合并上门后点击「知道了，继续服务」\n或工程师进入另一张工单"},{"id":"change","x":638,"y":48,"w":362,"h":76,"type":"start","text":"当前工单完结、取消生效、转待二次上门\n或服务阶段发生变化"},{"id":"segment","x":1084,"y":48,"w":362,"h":76,"type":"start","text":"录音达到分段时长\n或录音中断后尝试恢复"},{"id":"ask","x":638,"y":157,"w":338,"h":72,"type":"box","text":"App 只发一次请求\n请工单服务端判断本次上门能否录音","color":"red"},{"id":"group","x":638,"y":276,"w":338,"h":74,"type":"box","text":"按合并关系查出上门源单和合并单\n只保留同一工程师本次上门的工单","color":"red"},{"id":"check","x":638,"y":392,"w":338,"h":74,"type":"box","text":"逐单检查录音资格，汇总后返回\nhasRecordableWork","color":"red"},{"id":"params","x":192,"y":284,"w":384,"h":180,"type":"note","text":"getServWorkPageBtn\n新增参数 checkRecording = true。\nservWorkId 传当前工单 ID。\n续段或恢复时传录音归属工单 ID。\nA 正在录音，进入 B 时传 B，\n另传 recordingServWorkId = A。","doc":"btn","color":"red","existingLines":[0,2]},{"id":"scope","type":"note","x":1084,"y":239,"w":384,"h":100,"color":"red","text":"同次上门有 A、B、C 三单时\n任一单状态或服务阶段变化，\n或用户录音授权变化，都要重新判断。"},{"id":"list","x":1084,"y":374,"w":384,"h":134,"type":"note","text":"查询合并关系\nA 完结，按 A 反查 B、C。\nB 完结，先由 B 找 A，再查 A、C。\n工单去重，未合并时只查本单。","doc":"list","color":"red"},{"id":"cross","x":192,"y":434,"w":384,"h":100,"type":"note","text":"跨单时判断是否同次上门（sameVisit）\n同次上门，逐单检查录音资格。\n不同次上门，按原规则切单。","color":"red","existingLines":[2]},{"id":"rules","x":1084,"y":550,"w":384,"h":182,"type":"note","text":"同一张工单须同时满足四项\n已上门未完结　61 ≤ status \u003c 71\n服务中　resultStatus = 10\n非待二次上门　btnId ≠ 53\n用户录音授权有效　recordingAuth = true\n仅申请取消时，仍按当前状态判断。","doc":"check"},{"id":"can","x":638,"y":546,"w":284,"h":136,"type":"decision","text":"同次上门至少有\n一张工单可录吗？","color":"red"},{"id":"stop","x":192,"y":546,"w":312,"h":78,"type":"box","text":"结束当前录音，上传末段\n尚未起录则不启动录音"},{"id":"session","x":638,"y":736,"w":272,"h":134,"type":"decision","text":"App 当前录音\n处于哪种状态？"},{"id":"start","x":192,"y":736,"w":322,"h":84,"type":"box","text":"用本次起录工单的上门点测距\n例如 A 已停录，B 可录时用 B 的坐标"},{"id":"continue","x":1084,"y":736,"w":322,"h":84,"type":"box","text":"沿用起录工单的上门点测距\n若 A 起录，A 完结后仍用 A 的坐标","color":"red"},{"id":"keep","x":638,"y":897,"w":278,"h":76,"type":"box","text":"继续录音，不切单\n录音仍归原起录工单","color":"red"},{"id":"firstGate","x":192,"y":1005,"w":254,"h":126,"type":"decision","text":"设备正常且\n距离达标？"},{"id":"nextGate","x":1084,"y":1005,"w":254,"h":126,"type":"decision","text":"设备正常且\n距离达标？"},{"id":"blocked","x":638,"y":1005,"w":344,"h":82,"type":"box","text":"未起录则等待，续段时中断\n恢复失败仍保持中断，条件恢复后重判"},{"id":"begin","x":192,"y":1156,"w":318,"h":80,"type":"box","text":"由可录工单发起新录音\nB 起录就归 B，空档不补录"},{"id":"resume","x":1084,"y":1156,"w":318,"h":80,"type":"box","text":"续录或恢复，录音归属不变\nA 起录就仍归 A"}],"edges":[{"from":"join","to":"ask","exit":"bottom","enter":"left","color":"red"},{"from":"change","to":"ask","exit":"bottom","enter":"top","color":"red"},{"from":"segment","to":"ask","exit":"bottom","enter":"right","color":"red"},{"from":"ask","to":"group","exit":"bottom","enter":"top","color":"red"},{"from":"group","to":"check","exit":"bottom","enter":"top","color":"red"},{"from":"check","to":"can","exit":"bottom","enter":"top","color":"red"},{"from":"can","to":"stop","exit":"left","enter":"right","label":"否","color":"red"},{"from":"can","to":"session","exit":"bottom","enter":"top","label":"是","color":"red"},{"from":"session","to":"start","exit":"left","enter":"right","label":"未录或已停录"},{"from":"session","to":"continue","exit":"right","enter":"left","label":"续段或恢复","color":"red"},{"from":"session","to":"keep","exit":"bottom","enter":"top","label":"当前段录音中","color":"red"},{"from":"start","to":"firstGate","exit":"bottom","enter":"top"},{"from":"continue","to":"nextGate","exit":"bottom","enter":"top"},{"from":"firstGate","to":"blocked","exit":"right","enter":"left","label":"否"},{"from":"nextGate","to":"blocked","exit":"left","enter":"right","label":"否"},{"from":"firstGate","to":"begin","exit":"bottom","enter":"top","label":"是"},{"from":"nextGate","to":"resume","exit":"bottom","enter":"top","label":"是"}]}</script>
+<script>
+(() => {
+const host=document.getElementById('decision-flow');
+const fragment=host.querySelector('template[shadowrootmode]');
+if(!host.shadowRoot && fragment) host.attachShadow({mode:'open'}).append(fragment.content.cloneNode(true));
+})();
+</script>
+</section>
+<section class="section" id="ownership" data-section="ownership">
+<h2><span>03</span>　B 合并上门后，录音归 A 还是归 B？</h2>
+<div class="diagram"><figure id="scenarios" class="diagram" data-section="timeline">
+<h3>A 的录音还没结束，B 合并后继续录，归 A</h3>
+<div data-selectable class="axis"><span style="left:0">09:40</span><span style="left:25%">10:10</span><span style="left:50%">10:40</span><span style="left:75%">11:10</span><span class="end changed-text" style="left:79.16666667%">11:15</span><span style="left:100%">11:40</span></div>
+<div data-selectable class="tracks">
+<div class="track"><span class="label">上门源单 A</span><div class="bar a"><span>A 确认上门</span><span>A 完结</span></div><div class="mark changed-text">B 仍可录，继续录音</div></div>
+<div class="track"><span class="label">合并单 B</span><div class="bar b"><span>B 确认上门，合并成功</span><span>B 完结</span></div></div>
+<div class="track"><span class="label">录音归 A</span><div class="segment changed-text">起录 · 第 1 段</div><div class="segment changed-text">第 2 段</div><div class="segment changed-text">第 3 段</div><div class="segment changed-text">第 4 段 · 停录</div></div>
+</div>
+<figcaption class="plan-note"><span>11:15　查询传 <code>servWorkId = A</code> → 可录工单为 B → 续录，归 A</span><span>11:40　查询传 <code>servWorkId = B</code> → 可录工单为空 → 停录</span></figcaption>
+<p class="detail plan-note" style="margin:5px 0 0 144px">两单均已授权。示例中每 30 分钟上传一段，停录时上传末段。每段只存一份，上传时传 <code>servWorkId = A</code>。<br>第 4 段与 A 重叠 5 分钟，与 B 重叠 30 分钟。共用录音不新增跨单回听权限。</p>
+</figure></div>
+<h3>上午 A 已停录，下午 B 起录，C 加入后仍归 B</h3>
+<div class="arrow-row" data-diagram="ownership" role="group" aria-label="上午停录，下午 B 和 C 先后合并上门">
+<div class="arrow-step" data-selectable id="join" style="width:225px;height:84px">上午 A 完结并停录<br>上午录音归 A</div><svg class="arrow-connector" viewBox="0 0 32 20" aria-hidden="true"><path d="M0 10H29"/><path d="M22 4L31 10L22 16Z" fill="currentColor" stroke="none"/></svg><div class="arrow-step" data-selectable id="active" style="width:225px;height:84px">下午 B 合并上门<br>授权、设备和测距均通过</div><svg class="arrow-connector changed" style="color:var(--flow-red)" viewBox="0 0 32 20" aria-hidden="true"><path d="M0 10H29"/><path d="M22 4L31 10L22 16Z" fill="currentColor" stroke="none"/></svg><div class="arrow-step changed" data-selectable id="new" style="width:225px;height:84px">B 重新起录，录音归 B<br>中间空档不补录</div><svg class="arrow-connector changed" style="color:var(--flow-red)" viewBox="0 0 32 20" aria-hidden="true"><path d="M0 10H29"/><path d="M22 4L31 10L22 16Z" fill="currentColor" stroke="none"/></svg><div class="arrow-step changed" data-selectable id="keep" style="width:225px;height:84px">C 合并后 B 完结<br>C 仍可录，录音仍归 B</div>
+</div>
+<p class="plan-note" id="upload" style="margin:12px 0 32px" data-selectable>示例中，B、C 的上门源单都是 A。下午上传录音传 <code>servWorkId = B</code>。计算 C 的完整性时，只计与 C 应录时段重叠的有效录音，上午的录音不计入。</p>
+<h3>完结顺序不同，录音怎么处理？</h3>
+<div class="diagram" data-diagram="orders" role="group" aria-label="完结顺序不同，录音怎么处理？" style="height:342px">
+<svg class="connectors" aria-hidden="true" width="1080" height="342" viewBox="0 0 1080 342"><defs><marker id="tip-orders" orient="auto" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="12" refY="6" viewBox="0 0 12 12"><path d="M0 0L12 6L0 12Z" fill="#505a68"/></marker></defs>
+<path data-edge="logA-carryB" d="M295 44H345" marker-end="url(#tip-orders)"/>
+<path data-edge="carryB-stopB" d="M708 44H758" marker-end="url(#tip-orders)"/>
+<path data-edge="logB-carryA" d="M295 138H345" marker-end="url(#tip-orders)"/>
+<path data-edge="carryA-stopA" d="M708 138H758" marker-end="url(#tip-orders)"/>
+<path data-edge="logLater-endA" d="M295 232H345" marker-end="url(#tip-orders)"/>
+<path data-edge="endA-startB" d="M708 232H758" marker-end="url(#tip-orders)"/>
+</svg>
+<div class="node" id="logA" style="left:0px;top:4px;width:295px;height:80px"><span>A 先完结<span class="sub">12 月 13 日 · 样本 38<br>10:52:46 A 完结，B 等待用户验收</span></span></div>
+<div class="node changed" id="carryB" style="left:345px;top:4px;width:363px;height:80px"><span>若 B 仍可录，续录且仍归 A<br>后台先算 A 的完整性</span></div>
+<div class="node" id="stopB" style="left:758px;top:4px;width:322px;height:80px"><span>11:10:29 B 完结，停录<br>后台计算 B 的完整性</span></div>
+<div class="node" id="logB" style="left:0px;top:98px;width:295px;height:80px"><span>B 先完结<span class="sub">12 月 9 日 · 样本 06<br>19:29:13 B 完结，A 未完结</span></span></div>
+<div class="node changed" id="carryA" style="left:345px;top:98px;width:363px;height:80px"><span>若 A 仍可录，续录且仍归 A<br>后台先算 B 的完整性，无需等 A 完结</span></div>
+<div class="node" id="stopA" style="left:758px;top:98px;width:322px;height:80px"><span>19:29:45 A 完结，停录<br>末段上传后重算受影响的工单</span></div>
+<div class="node" id="logLater" style="left:0px;top:192px;width:295px;height:80px"><span>A 完结后 B 才确认上门<span class="sub">12 月 12 日 · 样本 31<br>15:36:45 A 完结，B 仅领单</span></span></div>
+<div class="node changed" id="endA" style="left:345px;top:192px;width:363px;height:80px"><span>B 未确认上门，A 停录<br>后台计算 A 的完整性</span></div>
+<div class="node" id="startB" style="left:758px;top:192px;width:322px;height:80px"><span>15:37:08 B 合并上门并通过校验<br>B 重新起录，归 B，空档 23 秒不补录</span></div>
+<div data-selectable class="flow-note plan-note" style="left:0;top:280px;width:1080px"><b>样本说明</b>　时间取自工单日志。录音结果按方案推演，假设只有 A、B，A 先起录，两单服务期间均符合录音条件。<br><b>还有 C 时</b>　A、B 都已完结，只要 C 仍可录，就沿用原会话。最后一张可录工单退出时停录。</div>
 </div>
 </section>
-</div><section class="section" id="rules" data-section="rules"><h2>合并上门后的录音规则</h2>
-
-<div class="rule" id="events"><h3>起录</h3><div>
-<p>首单按原规则起录。合并上门成功时，同次上门正在录音就<strong class="changed-text">继续录，不切单</strong>。未在录音时，合并单满足条件才起录。</p>
-<p class="sub">合并单须命中完整服务录音试点、已确认上门、服务中且非待二次上门，用户授权有效、麦克风可用、定位及距离校验通过。</p>
-</div></div>
-<div class="rule" id="stop"><h3>停录</h3><div>
-<p>工单完结、取消生效、转待二次上门或授权失效时，复核同次上门各单。<strong class="changed-text">仍有工单可录就继续，否则停录。</strong></p>
-<p class="sub">仅领单、未上门的工单不参与。单段默认最长 30 分钟，分段或中断恢复前重新检查。授权查询失败的工单暂停参与，恢复后再判断。</p>
-</div></div>
-<div class="rule" id="allocation"><h3>后台</h3><div>
-<p>各单完结时，按<strong class="changed-text">本单各阶段的起止时间<span style="white-space:nowrap">汇总同次上门各单的有效录音</span></strong>。重叠时长只计一次，按原规则判定完整性。</p>
-</div></div>
-</section>
+<section class="section" id="backend" data-section="backend">
+<h2><span>04</span>　录音归 A，怎么算 B 的录音完整性？</h2>
+<div class="diagram" data-diagram="backend" role="group" aria-label="B 完结后独立延迟计算，按 B 的应录时段从同次上门的录音中取重叠部分" style="width:1264px;height:125px">
+<svg class="connectors" aria-hidden="true" width="1264" height="125" viewBox="0 0 1264 125"><defs><marker id="tip-backend" orient="auto" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" viewBox="0 0 11 11"><path d="M0 0L11 5.5L0 11Z" fill="var(--flow-line)"/></marker><marker id="tip-backend-red" orient="auto" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" viewBox="0 0 11 11"><path d="M0 0L11 5.5L0 11Z" fill="var(--flow-red)"/></marker></defs>
+<path data-edge="finishWork-target" class="changed" d="M196 39H238" marker-end="url(#tip-backend-red)"/>
+<path data-edge="target-allRecords" class="changed" d="M468 39H510" marker-end="url(#tip-backend-red)"/>
+<path data-edge="allRecords-overlap" class="changed" d="M736 39H778" marker-end="url(#tip-backend-red)"/>
+<path data-edge="overlap-summary" class="changed" d="M1016 39H1058" marker-end="url(#tip-backend-red)"/></svg>
+<div data-selectable data-node id="finishWork" class="node start" style="left:0px;top:0;width:196px;height:78px"><span>B 完成或取消生效<br>按现有机制延迟计算</span></div>
+<div data-selectable data-for="finishWork" class="flow-note plan-note" style="left:0px;top:87px;width:196px;height:38px;display:flex;align-items:center;justify-content:center">无需等 A 完结</div>
+<div data-selectable data-node id="target" class="node changed" style="left:238px;top:0;width:230px;height:78px"><span>取 B 的业务节点时间<br>确定各阶段的应录时段</span></div>
+<div data-selectable data-for="target" class="flow-note plan-note" style="left:238px;top:87px;width:230px;height:38px;display:flex;align-items:center;justify-content:center"><button type="button" class="doc-link" data-doc="stage-times" aria-haspopup="dialog" aria-controls="doc-stage-times">查看节点字段<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6m0-6-8 8m-1-7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></button></div>
+<div data-selectable data-node id="allRecords" class="node changed" style="left:510px;top:0;width:226px;height:78px"><span>按合并上门关系找到 A<br>查同次上门的全部录音</span></div>
+<div data-selectable data-for="allRecords" class="flow-note plan-note" style="left:510px;top:87px;width:226px;height:38px;display:flex;align-items:center;justify-content:center">合并关系　<button type="button" class="doc-link" data-doc="list" aria-haspopup="dialog" aria-controls="doc-list">查看接口文档<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6m0-6-8 8m-1-7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></button></div>
+<div data-selectable data-node id="overlap" class="node changed" style="left:778px;top:0;width:238px;height:78px"><span>按 B 的应录时段截取录音<br>不区分 A 的录音阶段</span></div>
+<div data-selectable data-for="overlap" class="flow-note plan-note" style="left:778px;top:87px;width:238px;height:38px;display:flex;align-items:center;justify-content:center">录音分段　<button type="button" class="doc-link" data-doc="segments" aria-haspopup="dialog" aria-controls="doc-segments">查看接口文档<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6m0-6-8 8m-1-7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></button></div>
+<div data-selectable data-node id="summary" class="node" style="left:1058px;top:0;width:206px;height:78px"><span>按原规则分阶段判定<br>只保存 B 的完整性结果</span></div>
+<div data-selectable data-for="summary" class="flow-note plan-note" style="left:1058px;top:87px;width:206px;height:38px;display:flex;align-items:center;justify-content:center">录音仍归 A</div>
 </div>
+<h3>按 B 的工单 ID 取各阶段的起止时间</h3>
+<table class="rule-table" style="width:1264px" aria-label="工单 B 的阶段起止时间与家电工单示例">
+<colgroup><col style="width:186px"><col style="width:280px"><col style="width:440px"><col style="width:358px"></colgroup>
+<thead><tr><th scope="col">B 的阶段</th><th scope="col">开始时间</th><th scope="col">结束时间</th><th scope="col">示例　B 是家电工单</th></tr></thead>
+<tbody>
+<tr><td><b>第一阶段</b><br>上门检测报价（510）</td><td><span class="changed-text">B 合并上门时记录的上门时间</span><br><code>visit_time</code>（无需再次扫码）</td><td><b>家电、家居、3C 等</b>　最后一次确认检测报告<br><b>门窗销售</b>　首次推送定制方案<br><b>房屋</b>　首次发送检测报告<br><b>新机销售</b>　首笔支付成功（含定金）</td><td>10:15　B 合并上门<br>10:35　最后一次确认检测报告<br><b>应录 10:15–10:35</b></td></tr>
+<tr><td><b>第三阶段</b><br>用户验收支付（530）</td><td><span class="changed-text">第一次发起验收或发起支付</span></td><td>尾款支付成功、最后一次验收通过、最后一次取消申请<br>取其中<b>最晚的时间</b></td><td>10:50　发起验收，10:55 发起尾款支付<br>11:00　尾款支付成功，B 完结<br><b>应录 10:50–11:00</b></td></tr>
+</tbody></table>
+<div class="plan-note" data-selectable style="margin-top:8px;width:1264px">仅比较有值的时间。若 B 在第一阶段取消生效且无结束时间，取最后一次取消申请时间。起止时间缺失或结束时间不晚于开始时间，该阶段暂不判定。<br>未进入或无需录音的阶段跳过。返修单不判第一阶段，新机销售无第三阶段。第二阶段只保留录音，不判完整性。</div>
+<div style="margin-top:26px">
+<h3 id="coverage-title">B 先完结，哪些录音计入 B 的完整性？</h3>
+<p class="plan-note" data-selectable>家电工单示例　A 等待用户验收时，工程师接着处理 B。B 合并上门后不另起录，现场录音始终归 A。</p>
+<figure class="diagram" id="coverage-example" style="width:1264px;margin:0" data-selectable aria-labelledby="coverage-title">
+<div style="position:relative;margin-left:144px;width:1080px;height:256px">
+<svg width="1080" height="256" viewBox="0 0 1080 256" aria-hidden="true" style="position:absolute;inset:0;overflow:visible;pointer-events:none">
+<g stroke="var(--flow-divider)" stroke-width="1.25" stroke-dasharray="4 4" fill="none">
+<path d="M0 64V113 M135 64V243 M315 90V243 M450 90V243 M540 90V243 M1080 64V113"/></g>
+<path d="M275 62V68L315 84V90 M410 62V68L450 84V90 M517 62V68L495 84V90 M613 62V68L540 84V90" fill="none" stroke="var(--flow-divider)" stroke-width="1.25"/>
+<path d="M0 90H1080" fill="none" stroke="var(--flow-line)" stroke-width="2"/>
+<g fill="var(--flow-line)"><circle cx="0" cy="90" r="4"/><circle cx="315" cy="90" r="2.75"/><circle cx="450" cy="90" r="2.75"/><circle cx="495" cy="90" r="2.75"/><circle cx="1080" cy="90" r="4"/></g>
+<g fill="var(--paper)" stroke="var(--flow-red)" stroke-width="2"><circle cx="135" cy="90" r="4"/><circle cx="540" cy="90" r="4"/></g>
+<path d="M135 129H540V195H135Z M315 129V195 M450 129V195" fill="var(--paper)" stroke="var(--flow-line)" stroke-width="1.75"/>
+<g stroke="var(--flow-red)" stroke-width="1.75" fill="var(--flow-red)" fill-opacity=".045"><rect x="135" y="206" width="180" height="40"/><rect x="450" y="206" width="90" height="40"/></g>
+</svg>
+<b style="position:absolute;left:-144px;top:15px">工单节点</b>
+<div style="position:relative;height:62px">
+<span data-minute="0" style="position:absolute;left:0"><b>10:00</b><br><span class="plan-note">A 上门</span></span>
+<span data-minute="15" style="position:absolute;left:135px;transform:translateX(-50%);text-align:center"><b>10:15</b><br><span class="plan-note">B 合并上门</span></span>
+<span data-minute="35" style="position:absolute;left:275px;transform:translateX(-50%);text-align:center"><b>10:35</b><br><span class="plan-note">B 最后一次确认检测报告</span></span>
+<span data-minute="50" style="position:absolute;left:410px;transform:translateX(-50%);text-align:center"><b>10:50</b><br><span class="plan-note">B 发起验收</span></span>
+<span data-minute="55" style="position:absolute;left:517px;transform:translateX(-50%);text-align:center"><b>10:55</b><br><span class="plan-note">B 发起尾款支付</span></span>
+<span data-minute="60" style="position:absolute;left:589px"><b>11:00</b><br><span class="plan-note">B 支付成功并完结</span></span>
+<span data-minute="120" style="position:absolute;right:0;text-align:right"><b>12:00</b><br><span class="plan-note">A 完结</span></span>
+</div>
+<b style="position:absolute;left:-144px;top:76px">现场录音</b>
+<div data-start="10:00" data-end="12:00" data-owner="A" style="position:absolute;inset:90px 0 auto;height:36px;white-space:nowrap" class="plan-note">
+<span style="position:absolute;left:0;top:5px">A 起录</span>
+<span class="changed-text" style="position:absolute;left:147px;top:5px">继续录音，归 A</span>
+<span class="changed-text" style="position:absolute;left:552px;top:5px">A 仍可录，继续录音</span>
+<span style="position:absolute;right:0;top:5px">停录</span>
+</div>
+<b style="position:absolute;left:-144px;top:148px">B 的服务阶段</b>
+<div data-track="stages" style="position:absolute;top:129px;left:0;width:100%;height:66px;display:grid;grid-template-columns:135px 180px 135px 90px 540px;text-align:center;align-items:center">
+<span class="plan-note">B 还未上门</span>
+<span data-start="10:15" data-end="10:35"><b>第一阶段</b><br><span class="plan-note">上门检测报价</span></span>
+<span data-start="10:35" data-end="10:50"><b>第二阶段</b><br><span class="plan-note">维修服务操作</span></span>
+<span data-start="10:50" data-end="11:00"><b>第三阶段</b><br><span class="plan-note">验收支付</span></span>
+<span class="plan-note" style="text-align:left;padding-left:18px">B 已完结</span>
+</div>
+<b style="position:absolute;left:-144px;top:212px">计入 B 的时长</b>
+<div data-track="coverage" style="position:absolute;left:0;top:206px;display:grid;grid-template-columns:135px 180px 135px 90px 540px;align-items:center;text-align:center;height:40px">
+<span class="plan-note">不计入</span>
+<span class="changed-text" data-start="10:15" data-end="10:35"><b>20 分钟</b></span>
+<span class="plan-note">不判完整性</span>
+<span class="changed-text" data-start="10:50" data-end="11:00"><b>10 分钟</b></span>
+<span class="plan-note" style="text-align:left;padding-left:18px">11:00 之后的录音不计入 B</span>
+</div>
+</div>
+<figcaption class="plan-note" style="margin:9px 0 0 144px"><b>B 从合并上门到完结共 45 分钟，录音全程覆盖。</b>第二阶段的 15 分钟不判完整性，第一、三阶段均无缺口。<br>假设每单完结 60 分钟后计算完整性，B 在 12:00 计算，A 在 13:00 计算。B 的计算时间由自身完结时间决定。</figcaption>
+</figure>
+</div>
+<div class="rule-box" data-selectable style="width:1264px;margin-top:20px"><b>每个阶段单独计算</b>　录音缺口 ＝ 应录时长 − 有效录音覆盖时长 − 豁免时长<br>查询同一工程师本次上门已入库的录音和中断记录，含已完结工单。录音重叠时同一秒只计一次。查询失败时保留原结果并重试。<br>应录时段内无有效录音，判为不完整。中断、豁免、最低录音时长和缺口阈值按原规则处理。</div>
+</section>
 </main></div>
-<dialog id="plan-image-dialog" aria-labelledby="plan-image-title">
-<h2 id="plan-image-title" aria-live="polite">截图查看</h2>
-<div class="plan-image-tools plan-toolbar" role="group" aria-label="图片查看">
-<button type="button" id="plan-image-prev" aria-label="上一张" title="上一张"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12.5 5-5 5 5 5"/></svg></button>
-<button type="button" id="plan-image-next" aria-label="下一张" title="下一张"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 5 5 5-5 5"/></svg></button>
-<span class="tool-divider" aria-hidden="true"></span>
-<button type="button" id="plan-image-close" aria-label="关闭图片" title="关闭图片"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
-</div>
-<div id="plan-image-viewport"><img id="plan-image-picture" alt="" draggable="false" hidden><p id="plan-image-error" role="status" hidden>图片加载失败</p></div>
-</dialog>
+<dialog id="doc-stage-times" data-owner="backend" class="api-sheet" aria-labelledby="title-stage-times"><form method="dialog"><button class="doc-link" autofocus>关闭</button></form>
+<h3 id="title-stage-times">合并工单的阶段时间字段</h3>
+<p><b>按 B 的工单 ID 查询节点时间</b><br><code>ServWorkNodeTimeService#findByServWorkId</code><br>读取 <code>serv_work_node_time</code> 中 <code>serv_work_id = B</code> 的记录。</p>
+<p><b>第一阶段 · 上门检测报价（510）</b><br>上门时间　<code>visit_time</code><br>最后一次确认检测报告　<code>last_confirm_test_report_time</code><br>首次推送定制方案或首次发送检测报告　<code>first_send_test_report_time</code><br>新机销售首笔支付成功　<code>first_sale_pay_time</code></p>
+<p><b>第三阶段 · 用户验收支付（530）</b><br>首次去验收　<code>first_acceptance_time</code><br>首次发起尾款支付　<code>first_balance_pay_launch_time</code><br>尾款支付成功　<code>last_balance_pay_time</code><br>最后一次验收通过　<code>last_passed_test_report_time</code></p>
+<p><b>两阶段共用</b><br>最后一次取消申请　<code>last_cancel_apply_time</code></p></dialog>
+<dialog id="doc-visit" class="api-sheet" aria-labelledby="title-visit"><form method="dialog"><button class="doc-link" autofocus>关闭</button></form><h3 id="title-visit">B 确认上门</h3><p><b>工程师 App 调用工单服务端</b><br><code>ServWorkVisitModifyRemoteService#<wbr>combinedVisit</code><br><code>/ratel/biz-serv-work-delivery/<wbr>servWorkVisitModifyRemoteService/<wbr>combinedVisit</code></p><p><b>请求参数</b><br><code>servWorkId</code> 传 B 的工单 ID，<code>servOrderId</code> 传 B 的服务订单 ID。</p><p><b>返回结果</b><br><code>true</code> 表示合并上门成功，B 跳过上门扫码。<code>false</code> 时按普通上门流程处理。</p><p><b>合并成功后的录音判断</b><br>B 合并上门后沿用 A 的扫码用户 ID。工程师点击「知道了，继续服务」后，App 请求一次 <code>getServWorkPageBtn</code>，由服务端核实用户录音授权和各工单的服务状态。</p></dialog>
+<dialog id="doc-save" class="api-sheet" aria-labelledby="title-save"><form method="dialog"><button class="doc-link" autofocus>关闭</button></form><h3 id="title-save">保存合并上门关系</h3><p><b>复用接口</b><br><code>ServWorkOriginalRelationModifyRemoteService#<wbr><wbr>addServWorkOriginalRelation</code></p><p><b>服务端保存合并上门关系</b><br>工单原单关系表记录工单与原单的对应关系。已有「取消重复原单」「过保下单原单」两类，<span class="changed-text"><code>originalType</code> 拟新增「合并上门」</span>。每次传当前工单的 <code>servWorkId</code>、<code>servOrderId</code> 和本次上门的源工单号 <code>originalServWorkId</code>。接口返回是否保存成功。</p><p><b>B 匹配到 A</b><br><code>servWorkId = B</code>，<code>originalServWorkId = A</code>。</p><p><b>C 匹配到 B</b><br>先查到 B 的上门源单 A，再传 <code>servWorkId = C</code>，<code>originalServWorkId = A</code>。按 A 反查即可找到 B 和 C。</p><p>工单标记 1155 只表示该单已合并，操作日志类型 4008 记录当时匹配到的工单。</p></dialog>
+<dialog id="doc-list" class="api-sheet" aria-labelledby="title-list"><form method="dialog"><button class="doc-link" autofocus>关闭</button></form><h3 id="title-list">查找同次上门的工单</h3><div id="lookup-lanes" class="diagram" data-spec="relation-lookup-spec" role="group" aria-label="正查从合并单 B 或 C 找到上门源单 A，拟新增的反查从 A 找到合并单 B 和 C">
+<div class="relation-lines" style="position:absolute;left:0;top:0;width:576px;height:200px;pointer-events:none"><svg class="s" style="left:0;top:0;width:576px;height:200px" viewBox="0 0 576 200"><path d="M 170 29 L 271 29 L 271 29 L 372 29" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="363,24 363,34 372,29" fill="#505a68"/><path d="M 372 84 L 271 84 L 271 84 L 170 84" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="179,79 179,89 170,84" fill="#e00000"/></svg></div>
+<span class="edge-label" data-selectable style="left:271px;top:29px">正查</span>
+<span class="edge-label changed" data-selectable style="left:271px;top:84px">反查（拟增）</span>
+<div id="lookup-node-member" class="node" data-node data-selectable style="left:6px;top:8px;width:164px;height:42px">合并单 B 或 C</div>
+<div id="lookup-node-source" class="node" data-node data-selectable style="left:372px;top:8px;width:164px;height:42px">上门源单 A</div>
+<div id="lookup-node-members" class="node changed" data-node data-selectable style="left:6px;top:63px;width:164px;height:42px">合并单 B 和 C</div>
+<div id="lookup-node-root" class="node changed" data-node data-selectable style="left:372px;top:63px;width:164px;height:42px">上门源单 A</div>
+</div><p><b>复用接口</b><br><code>ServWorkOriginalRelationListRemoteService#<wbr>listServWorkOriginalRelations</code></p><p><b>现有查询</b><br>按 <code>servWorkId</code> 查询原单关系列表，可传 <code>servOrderId</code>。</p><p><b>本次拟扩展</b><br><span class="changed-text">增加按 <code>originalServWorkId</code> 和 <code>originalType</code> 反查的方式，只查「合并上门」关系。</span> 由源单 A 取回 B、C，合并 A 本单并去重。</p><p><b>使用范围</b><br>仅取当前工程师同次上门的工单。确认无合并关系时只查本单。录音判断检查仍可录的工单，完整性计算还要查已完结工单的录音。</p></dialog>
+<dialog id="doc-btn" class="api-sheet" aria-labelledby="title-btn"><form method="dialog"><button class="doc-link" autofocus>关闭</button></form><h3 id="title-btn">App 每次只请求一次</h3><p><b>复用工程师端 BFF</b><br><code>ServWorkPageBtnApiService#getServWorkPageBtn</code><br><code>/ratel/bff-mapp-api/servWorkPageBtnApiService/getServWorkPageBtn</code></p><p><b>原有参数</b><br><code>servWorkId</code> 传当前工单 ID。续段或中断恢复时传录音归属工单 ID。BFF 按传入的 ID 查上门源单。确认没有源单记录时，用传入的 ID 反查合并单。未传 <code>checkRecording</code> 时仍只查本单按钮。</p><p><b>拟加入参</b><br><span class="changed-text"><code>checkRecording = true</code></span> 表示本次需判断录音。若 A 正在录音、当前进入 B，再传 <span class="changed-text"><code>recordingServWorkId = A</code></span>。</p><p><b>拟增返回值</b><br><span class="changed-text"><code>sameVisit</code></span> 表示当前工单与录音归属工单是否属于同次上门。<br><span class="changed-text"><code>hasRecordableWork</code></span> 表示同次上门是否还有可录工单。至少一张可录时返回 <code>true</code>，全部不可录时返回 <code>false</code>。</p><p><b>起录、续段或恢复</b><br>有可录工单时，本次一并返回起录工单的 <span class="changed-text"><code>lat</code>、<code>lng</code></span>，距离阈值 <code>homeDistanceMeters</code>（米）及分段时长 <code>segmentSeconds</code>（秒）。原会话未结束即沿用原起录工单。</p></dialog>
+<dialog id="doc-check" class="api-sheet" aria-labelledby="title-check"><form method="dialog"><button class="doc-link" autofocus>关闭</button></form><h3 id="title-check">工单服务端逐单检查</h3><p><b>状态及上门点</b><br><code>ServWorkDeliveryExtendListRemoteService#<wbr>getVisitPhonePointWithServWorkByServWorkId</code><br>逐单传 <code>servWorkId</code>，取 <code>status</code>、<code>resultStatus</code> 及上门经纬度 <code>lat</code>、<code>lng</code>。</p><p><b>录音授权及配置</b><br><code>ServWorkServiceRecordingListRemoteService#<wbr>getRecordingAuthNew</code><br>传入工单 ID（<code>servWorkId</code>），服务端依次按录音授权注册用户、扫码用户、下单用户的 ID 查询用户中心。任一用户的录音授权有效即返回 <code>recordingAuth = true</code>，均无有效授权则返回 <code>false</code>。<br>同时返回距离阈值 <code>homeDistanceMeters</code> 和分段时长 <code>segmentSeconds</code>。</p><p><b>底部按钮</b><br>复用工单按钮判断。<code>btnId = 53</code> 表示待二次上门。</p><p><b>本次拟调整</b><br>工单服务端汇总各单资格后一次返回。即使 B 是唯一可录工单，A 发起的原会话续段仍取 A 的上门点。</p><p><b>取消生效后再排除该工单</b><br>仅提交取消申请时仍按本单状态判断。</p><p><b>距离和设备校验</b><br>仅扫码授权起录免测距。合并上门起录、续段或恢复时，设备和当前定位须可用。起录工单的上门点缺失或为 (0, 0) 时，不能借用其他工单的坐标。距离不超过 <code>homeDistanceMeters</code>（米）才通过。未通过时，未起录则等待，正在续段则中断，恢复失败仍保持中断。超距后回到范围内自动重试，设备恢复后重新校验。</p></dialog>
+<dialog id="doc-segments" class="api-sheet" aria-labelledby="title-segments"><form method="dialog"><button class="doc-link" autofocus>关闭</button></form><h3 id="title-segments">查询录音与中断时段</h3><p><b>录音分段</b><br><code>recordingService.listServWorkServiceRecording</code><br>传 <code>servWorkId</code> 和 <code>recordingNodeList = [510, 520, 530]</code>，返回该工单的服务录音分段。</p><p><b>中断记录</b><br><code>recordingInterruptBService.listByServWorkIdSafely(servWorkId)</code><br>按录音归属工单号取中断记录。</p><p><b>本次拟调整</b><br>按合并关系扩大分段和中断的查询范围。用各段实际有效区间与 B 的应录时段取交集，重叠部分合并计时。只更新 B 的统计结果，文件归属和回听权限保持不变。</p><p><b>重叠录音去重</b><br>B 应录 10:00–10:10。A 覆盖 10:00–10:06，B 覆盖 10:05–10:09。两段合计覆盖 9 分钟，无豁免时缺口 1 分钟。</p></dialog>
+<script id="api-links">
+for (const trigger of document.querySelectorAll('button[data-doc]')) {
+  const modal = document.getElementById(trigger.getAttribute('aria-controls'));
+  trigger.addEventListener('click', () => {modal.showModal();modal.scrollTop=0;});
+}
+for (const modal of document.querySelectorAll('.api-sheet')) {
+  modal.addEventListener('click', (event) => {
+    if(event.target!==modal)return;
+    const box=modal.getBoundingClientRect();
+    if(event.clientX<box.left || event.clientX>box.right || event.clientY<box.top || event.clientY>box.bottom)modal.close();
+  });
+}
+</script>
+
 <script id="plan-view-script">(() => {
 'use strict';
 const $=s=>document.querySelector(s),stage=$('#plan-stage'),world=$('#canvas');
@@ -518,7 +718,7 @@ stage.addEventListener('gestureend',endGesture,{passive:false});
 function finishDrag(){if(!drag)return;const id=drag.id;drag=null;stage.classList.remove('panning');if(stage.hasPointerCapture(id))stage.releasePointerCapture(id);apply();}
 stage.addEventListener('pointerdown',ev=>{
  markInteraction();const hand=spaceHeld||ev.button===1;
- if(!hand&&(ev.button!==0||ev.target.closest('h1,h2,h3,h4,p,li,th,td,code,figcaption,.node,.edge-label,.lane-head,.line-note,.rule,.rule-box,text,tspan,button,a,input,textarea,select,summary,iframe,[contenteditable],[data-selectable],[data-image-preview]')))return;
+ if(!hand&&(ev.button!==0||(ev.composedPath()[0]||ev.target).closest('h1,h2,h3,h4,p,li,th,td,code,figcaption,.node,.arrow-step,.edge-label,.lane-head,.line-note,.rule,.rule-box,text,tspan,button,a,input,textarea,select,summary,iframe,[contenteditable],[data-selectable],[data-image-preview]')))return;
  if(document.querySelector('dialog[open]'))return;
  ev.preventDefault();getSelection()?.removeAllRanges();drag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,vx:view.x,vy:view.y};stage.setPointerCapture(ev.pointerId);stage.classList.add('panning');
 });
@@ -628,302 +828,7 @@ const observer=new ResizeObserver(entries=>{
 });
 bars.forEach(bar=>observer.observe(bar));
 })();</script>
-<script id="plan-image-viewer-script">(() => {
-'use strict';
-const world=document.getElementById('canvas'),modal=document.getElementById('plan-image-dialog');
-if(!world||!modal)return;
-const sourceFor=trigger=>trigger.matches('img')?trigger:trigger.querySelector('img');
-const triggers=[...new Set(Array.from(world.querySelectorAll('.screen-row img,[data-image-preview]')).map(node=>node.closest('[data-image-preview]')||node.closest('button,a')||node))].filter(sourceFor);
-if(!triggers.length)return;
-const $=id=>document.getElementById(id),viewport=$('plan-image-viewport'),img=$('plan-image-picture'),toolbar=modal.querySelector('.plan-image-tools'),title=$('plan-image-title'),prev=$('plan-image-prev'),next=$('plan-image-next'),error=$('plan-image-error');
-let index=0,lastFocus=null,blankTap=null,fallbackUsed=false,density=1;
-const activePointers=new Set();
-function fit(){
- if(!img.naturalWidth||!img.naturalHeight)return;
- const w=img.naturalWidth/density,h=img.naturalHeight/density;
- const scale=Math.min(1,Math.max(1,viewport.clientWidth-48)/w,Math.max(1,viewport.clientHeight-40)/h);
- img.style.width=w*scale+'px';img.style.height=h*scale+'px';
-}
-function clearBlankTap(){blankTap=null;activePointers.clear();}
-function showPicture(n){
- if(n<0||n>=triggers.length)return;
- clearBlankTap();index=n;
- const focused=document.activeElement;
- prev.disabled=index===0;next.disabled=index===triggers.length-1;
- if((focused===prev&&prev.disabled)||(focused===next&&next.disabled))modal.focus({preventScroll:true});
- const source=sourceFor(triggers[index]);
- density=source.dataset.pixelRatio==='2'?2:1;
- title.textContent=source.alt||'截图查看';img.alt=source.alt||'';img.hidden=true;error.hidden=true;fallbackUsed=false;img.dataset.rawSrc=source.dataset.rawSrc||'';
- img.src=source.currentSrc||source.src;if(img.complete&&img.naturalWidth){img.hidden=false;fit();}
-}
-function open(n){
- lastFocus=triggers[n];window.planCanvas?.cancelGesture?.();
- prev.hidden=next.hidden=triggers.length<2;
- modal.showModal();showPicture(n);$('plan-image-close').focus({preventScroll:true});
-}
-triggers.forEach((trigger,n)=>{
- trigger.dataset.imagePreview='';
- if(!trigger.matches('button,a[href]')){trigger.tabIndex=0;trigger.setAttribute('role','button');trigger.setAttribute('aria-label',(sourceFor(trigger).alt||'截图')+'，打开图片查看');trigger.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();open(n);}});}
- trigger.addEventListener('click',ev=>{ev.preventDefault();open(n);});
-});
-img.addEventListener('load',()=>{if(modal.open){img.hidden=false;error.hidden=true;fit();}});
-img.addEventListener('error',()=>{if(!modal.open)return;const raw=img.dataset.rawSrc;if(raw&&!fallbackUsed&&img.src!==raw){fallbackUsed=true;img.src=raw;}else{img.hidden=true;error.hidden=false;}});
-prev.onclick=()=>showPicture(index-1);
-next.onclick=()=>showPicture(index+1);
-$('plan-image-close').onclick=()=>modal.close();
-modal.addEventListener('close',()=>{clearBlankTap();if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});});
-function isBlankPoint(x,y){
- const t=toolbar.getBoundingClientRect();if(x>=t.left&&x<=t.right&&y>=t.top&&y<=t.bottom)return false;
- if(img.hidden||!img.naturalWidth)return true;
- const r=img.getBoundingClientRect(),v=viewport.getBoundingClientRect();return !(x>=Math.max(r.left,v.left)&&x<=Math.min(r.right,v.right)&&y>=Math.max(r.top,v.top)&&y<=Math.min(r.bottom,v.bottom));
-}
-function trackMovement(ev){if(blankTap&&blankTap.id===ev.pointerId&&Math.hypot(ev.clientX-blankTap.x,ev.clientY-blankTap.y)>6)blankTap.moved=true;}
-modal.addEventListener('pointerdown',ev=>{activePointers.add(ev.pointerId);if(ev.button!==0||ev.isPrimary===false||activePointers.size!==1){blankTap=null;return;}blankTap={id:ev.pointerId,x:ev.clientX,y:ev.clientY,blank:isBlankPoint(ev.clientX,ev.clientY),moved:false,ended:false};},true);
-modal.addEventListener('pointermove',trackMovement,true);
-modal.addEventListener('pointerup',ev=>{activePointers.delete(ev.pointerId);trackMovement(ev);if(blankTap&&blankTap.id===ev.pointerId){blankTap.ended=true;blankTap.blank=blankTap.blank&&isBlankPoint(ev.clientX,ev.clientY);}},true);
-modal.addEventListener('pointercancel',clearBlankTap,true);
-modal.addEventListener('lostpointercapture',ev=>{if(blankTap&&blankTap.id===ev.pointerId&&!blankTap.ended)clearBlankTap();},true);
-modal.addEventListener('click',ev=>{const tap=blankTap;blankTap=null;if(ev.button!==0||!tap||!tap.ended||!tap.blank||tap.moved||!isBlankPoint(ev.clientX,ev.clientY))return;ev.preventDefault();ev.stopPropagation();modal.close();});
-modal.addEventListener('wheel',ev=>{blankTap=null;ev.preventDefault();ev.stopPropagation();},{passive:false});
-modal.addEventListener('keydown',ev=>{
- clearBlankTap();
- if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){
-  ev.preventDefault();showPicture(index+(ev.key==='ArrowLeft'?-1:1));
- }
-});
-window.addEventListener('blur',clearBlankTap);
-window.addEventListener('resize',()=>{if(modal.open)fit();});
-})();</script>
 
-<style id="plan-comments-style">
-.pc-ui{font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;box-sizing:border-box;color:#e8edf3}.pc-ui *{box-sizing:border-box}.pc-ui[hidden],.pc-ui [hidden]{display:none!important}.pc-ui button{font:inherit;cursor:pointer;border:0;color:inherit;background:transparent}.pc-ui button:focus-visible{outline:2px solid #7cb8ff;outline-offset:3px}.pc-ui svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-#pc-bubble{position:fixed;z-index:160;background:#24272c;border:1px solid #34383f;border-radius:13px;box-shadow:0 6px 22px #10182725;padding:3px}#pc-bubble button{padding:8px 13px;border-radius:9px;font-weight:500}#pc-bubble button:hover{background:#34383e}
-#pc-editor{position:fixed;z-index:165;width:344px;max-width:calc(100vw - 24px);overscroll-behavior:contain;max-height:calc(100vh - 24px);overflow:auto;border:1px solid #34383f;background:#24272c;border-radius:34px;box-shadow:0 12px 40px #10203929;padding:8px 9px 8px 18px;display:flex;gap:10px;align-items:center}#pc-editor:focus-within{border-color:#687481}#pc-editor textarea{display:block;flex:1;min-width:0;resize:none;min-height:30px;max-height:160px;border:0;outline:none;background:transparent;color:#e8edf3;font:inherit;line-height:1.7;padding:2px 0;margin:0;overscroll-behavior:contain}#pc-editor textarea::placeholder{color:#858b94}#pc-editor .pc-send{width:38px;height:38px;flex:none;border-radius:50%;background:#e6edf3;color:#202934;display:grid;place-items:center}#pc-editor .pc-send:hover{background:#fff}#pc-editor .pc-send:disabled{opacity:.45;cursor:default}.pc-edit-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;width:100%}.pc-edit-actions button{padding:4px 13px;border-radius:18px;font-size:14px;line-height:1.45}.pc-edit-actions [data-action="cancel"]{border:1px solid #42464e}.pc-edit-actions [data-action="save"]{background:#e6edf3;color:#202934;font-weight:600}.pc-edit-actions [data-action="delete"]{margin-right:auto;padding:4px;display:grid;place-items:center;color:#d7dfe8}.pc-edit-actions button:hover{filter:brightness(1.15)}#pc-editor.pc-editing{display:block;padding:8px 14px 7px;border-radius:16px}#pc-editor.pc-editing textarea{width:100%;margin-bottom:5px;min-height:24px;padding:0;line-height:1.55}#pc-editor.pc-editing .pc-send{display:none}.pc-error{position:fixed;z-index:180;left:50%;bottom:24px;transform:translateX(-50%);background:#24272c;border:1px solid #414750;color:#e7edf3;border-radius:12px;padding:9px 15px;font-size:13px;max-width:calc(100vw - 24px);white-space:pre-wrap}.pc-error button{margin-left:14px;color:#9bc8ff}
-#pc-marks{position:fixed;inset:0;pointer-events:none;z-index:90}.pc-mark{position:absolute;background:#5087cf40;pointer-events:none}
-#pc-marks .pc-pin{position:absolute;pointer-events:auto;isolation:isolate;display:grid;place-items:center;width:var(--pc-size);height:var(--pc-size);border-radius:50%;padding:0;font-size:13px;line-height:1;font-variant-numeric:tabular-nums;font-weight:600;color:#fff;background:transparent}
-#pc-marks .pc-pin::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;pointer-events:none;border:2px solid white;background:#0a84ff;border-radius:50% 3px 50% 50%;transform:rotate(var(--pc-angle));box-shadow:0 1px 4px #164eaa26}
-#pc-preview{position:fixed;z-index:170;max-width:360px;max-height:200px;overflow:auto;background:#24272c;border:1px solid #383c43;border-radius:13px;padding:10px 14px;box-shadow:0 5px 20px #14223820;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;pointer-events:none}@media print{.pc-ui{display:none!important}}
-</style>
-<script type="application/json" id="plan-comments-data">{"kind":"产品方案评论","schemaVersion":1,"documentId":"merge-visit-audio-d6b1a8b39f54430c8c98","revision":0,"comments":[],"draft":null,"drafts":{}}</script>
-<script id="plan-comments-script">(() => {
-'use strict';
-const world=document.getElementById('canvas');if(!world||window.planComments)return;
-const dataNode=document.getElementById('plan-comments-data');let data;try{data=JSON.parse(dataNode.textContent);}catch{return;}
-if(data.documentId==='__PLAN_DOCUMENT_ID__'){let h=2166136261;for(const c of location.href)h=Math.imul(h^c.charCodeAt(0),16777619);data.documentId='doc-'+(h>>>0).toString(16);}
-const key='plan-comments:v1:'+data.documentId;
-function merge(a,b){if(!b||b.documentId!==a.documentId)return a;const rows=new Map(a.comments.map(c=>[c.id,c]));for(const c of b.comments||[])if(!rows.has(c.id)||(c.updatedAt||'')>(rows.get(c.id).updatedAt||''))rows.set(c.id,c);const latest=(b.revision||0)>(a.revision||0)?b:a;return {...a,revision:Math.max(a.revision||0,b.revision||0),comments:[...rows.values()],draft:latest.draft||null,drafts:latest.drafts||{}};}
-// Keep original numbers for ordering and IDs for edits. Number across the
-// document before viewport and scenario filtering so panning never renumbers.
-function refreshNumbers(){
- data.comments.sort((a,b)=>a.number-b.number||String(a.createdAt||'').localeCompare(String(b.createdAt||''))||String(a.id).localeCompare(String(b.id)));
- let next=1;
- for(const c of data.comments)c.displayNumber=c.deletedAt||c.status==='resolved'?null:next++;
-}
-try{data=merge(data,JSON.parse(localStorage.getItem(key)));}catch{}
-refreshNumbers();
-data.drafts=data.drafts||{};const draftKey=(a,id)=>JSON.stringify([id||'',a.sectionId,a.quote,a.prefix,a.suffix]);if(data.draft){data.drafts[draftKey(data.draft.anchor,data.draft.editId)]=data.draft;data.draft=null;}
-let pending=null,editId=null,lastFocus=null,drawFrame=0,localOK=true,undoId=null,toastTimer=0;
-function svg(d){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';}
-function ui(tag,id,html){const e=document.createElement(tag);e.id=id;e.className='pc-ui';e.dataset.pcRuntime='';e.innerHTML=html;document.body.append(e);return e;}
-const bubble=ui('div','pc-bubble','<button type="button" title="添加评论（⌘/Ctrl + Shift + M）">添加评论</button>');bubble.hidden=true;
-const editor=ui('section','pc-editor','<textarea rows="1" aria-label="评论内容" placeholder="添加评论…"></textarea><button type="button" class="pc-send" data-action="submit" aria-label="提交评论">'+svg('<path d="M12 20V4m-6 6 6-6 6 6"/>')+'</button><div class="pc-edit-actions" hidden><button type="button" data-action="delete" aria-label="删除评论">'+svg('<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>')+'</button><button type="button" data-action="cancel">取消</button><button type="button" data-action="save">保存</button></div>');editor.hidden=true;editor.setAttribute('role','dialog');editor.setAttribute('aria-label','添加评论');
-const marks=ui('div','pc-marks',''),preview=ui('div','pc-preview',''),toast=ui('div','pc-feedback','');preview.hidden=true;toast.hidden=true;toast.classList.add('pc-error');toast.setAttribute('role','status');
-const textarea=editor.querySelector('textarea');
-function json(){return JSON.stringify(data,null,2).replace(/</g,'\\u003c');}
-function message(text,undo=false){clearTimeout(toastTimer);toast.replaceChildren(document.createTextNode(text));if(undo){const b=document.createElement('button');b.textContent='撤销';b.onclick=()=>{const c=data.comments.find(c=>c.id===undoId);if(c){delete c.deletedAt;c.updatedAt=new Date().toISOString();persist();}toast.hidden=true;};toast.append(b);}toast.hidden=false;if(localOK)toastTimer=setTimeout(()=>toast.hidden=true,6000);}
-function persist(){refreshNumbers();data.revision=Date.now();try{localStorage.setItem(key,JSON.stringify(data));localOK=true;}catch{localOK=false;message('本机保存失败，请按 ⌘/Ctrl + S 保存评论文件。');}dataNode.textContent=json();schedule();}
-function textNodes(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('script,style,[data-pc-runtime]')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n,arr=[];while(n=w.nextNode())arr.push(n);return arr;}
-function offset(el,node,n){try{const r=document.createRange();r.selectNodeContents(el);r.setEnd(node,n);return r.toString().length;}catch{return -1;}}
-function fromOffsets(el,start,end){const ns=textNodes(el);let sum=0,a,b;for(const n of ns){if(!a&&start<sum+n.length)a=[n,Math.max(0,start-sum)];if(end<=sum+n.length){b=[n,Math.max(0,end-sum)];break;}sum+=n.length;}if(!a||!b)return null;const r=document.createRange();r.setStart(...a);r.setEnd(...b);return r;}
-function anchor(range){let el=range.commonAncestorContainer;if(el.nodeType===3)el=el.parentElement;el=el.closest('[data-comment-anchor],[data-node],.nt,.lb,.line-note,h1,h2,h3,p,li,td,th,figcaption,.conditions,.scope-line,.state-rule,[data-selectable]')||world;if(!el.contains(range.startContainer)||!el.contains(range.endContainer))el=world;
- if(!el.id&&!el.dataset.commentAnchor)el.dataset.commentAnchor='a-'+(crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2));
- const full=textNodes(el).map(n=>n.textContent).join(''),start=offset(el,range.startContainer,range.startOffset),end=offset(el,range.endContainer,range.endOffset);if(start<0||end<=start)return null;
- const path=[];for(let n=el;n&&n!==world;n=n.parentElement)path.unshift(Array.prototype.indexOf.call(n.parentElement.children,n));
- const section=el.closest('[data-section],section'),heading=section?.querySelector('h2');return {path,elementId:el.id||null,anchorId:el.dataset.commentAnchor||null,sectionId:section?.id||null,sectionTitle:heading?.textContent||'',quote:full.slice(start,end),prefix:full.slice(Math.max(0,start-50),start),suffix:full.slice(end,end+50),start,end};}
-function locate(a){let el=a.elementId?document.getElementById(a.elementId):[...world.querySelectorAll('[data-comment-anchor]')].find(e=>e.dataset.commentAnchor===a.anchorId);if(!el&&Array.isArray(a.path)){
-  const origin=a.path.reduce((e,i)=>e?.children[i],world);
-  if(origin&&(!a.sectionId||origin.closest('[data-section],section')?.id===a.sectionId)){
-   const t=textNodes(origin).map(n=>n.textContent).join('');
-   if(t.slice(a.start,a.end)===a.quote&&t.slice(Math.max(0,a.start-50),a.start)===a.prefix&&t.slice(a.end,a.end+50)===a.suffix)el=origin;
-  }
- }
- el=el||((a.sectionId&&document.getElementById(a.sectionId))||world);if(!world.contains(el)&&el!==world)return null;const full=textNodes(el).map(n=>n.textContent).join('');let pos=-1;
- if(full.slice(a.start,a.end)===a.quote&&(!a.prefix||full.slice(Math.max(0,a.start-a.prefix.length),a.start)===a.prefix))pos=a.start;
- else {let at=0,hits=[];while((at=full.indexOf(a.quote,at))!==-1){const pre=full.slice(Math.max(0,at-a.prefix.length),at),suf=full.slice(at+a.quote.length,at+a.quote.length+a.suffix.length);hits.push({at,score:(a.prefix&&pre===a.prefix?1:0)+(a.suffix&&suf===a.suffix?1:0)});at+=Math.max(1,a.quote.length);}hits.sort((x,y)=>y.score-x.score);if(hits.length===1||(hits[0]&&hits[0].score>hits[1].score))pos=hits[0].at;}
- return pos<0?null:{el,range:fromOffsets(el,pos,pos+a.quote.length)};}
-
-function clamp(n,min,max){return Math.max(min,Math.min(max,n));}
-function schedule(){if(!drawFrame)drawFrame=requestAnimationFrame(draw);}
-function intersects(a,b,gap=3){return a.left<b.right+gap&&a.right>b.left-gap&&a.top<b.bottom+gap&&a.bottom>b.top-gap;}
-function protectedRects(){
- const stage=document.getElementById('plan-stage'),clip=stage?.getBoundingClientRect()||{left:0,top:0,right:innerWidth,bottom:innerHeight},out=[];
- const add=r=>{if(r.width>0&&r.height>0&&r.right>clip.left&&r.left<clip.right&&r.bottom>clip.top&&r.top<clip.bottom)out.push({left:Math.max(r.left,clip.left),top:Math.max(r.top,clip.top),right:Math.min(r.right,clip.right),bottom:Math.min(r.bottom,clip.bottom)});};
- const range=document.createRange();for(const node of textNodes(world)){if(!node.textContent.trim())continue;range.selectNodeContents(node);for(const rect of range.getClientRects())add(rect);}
- for(const el of world.querySelectorAll('img,iframe,button,input,textarea,select,[data-node],[data-overview-node],.arrow-step,.flow-node'))add(el.getBoundingClientRect());
- // Keep the interior of a timeline cell available, but never straddle its outline.
- for(const cell of world.querySelectorAll('.timeline .part:not(.blank)')){
-  const {left,top,right,bottom,width,height}=cell.getBoundingClientRect();
-  if(!width||!height)continue;
-  for(const y of [top,bottom])add({left,right,top:y,bottom:y+1,width,height:1});
-  for(const x of [left,right])add({left:x,right:x+1,top,bottom,width:1,height});
- }
- for(const el of document.querySelectorAll('[aria-label="视图缩放"],.plan-tools')){const r=el.getBoundingClientRect();if(r.width&&r.height)out.push(r);}
- return out;
-}
-// DOM ranges and fixed overlays use the same viewport coordinates, including canvas zoom.
-function freePosition(w,h,found,used=[],blocked=protectedRects(),kind='panel'){
- const lines=Array.from(found?.range?.getClientRects()||[]).filter(r=>r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth);
- if(!lines.length)return null;
- // Inline formatting can split one visual line into several text fragments.
- const rowAt=r=>{
-  const row=lines.filter(b=>Math.abs(b.top+b.bottom-r.top-r.bottom)<Math.min(b.height,r.height));
-  return {left:Math.max(0,Math.min(...row.map(b=>b.left))),right:Math.min(innerWidth,Math.max(...row.map(b=>b.right))),top:Math.min(...row.map(b=>b.top)),bottom:Math.max(...row.map(b=>b.bottom))};
- };
- const line=rowAt(lines[lines.length-1]),first=rowAt(lines[0]);
- const end=found.range.endContainer,ref=end.nodeType===3?end.parentElement:end;
- const el=ref.closest('[data-node],[data-overview-node],.line-note,.flow-node,.arrow-step,.rule-box,figure,p,li,td,th,h1,h2,h3')||found.el;
- const owner=el.getBoundingClientRect(),margin=6,maxX=innerWidth-w-margin,maxY=innerHeight-h-margin;
- if(maxX<margin||maxY<margin)return null;
- const mid=(line.top+line.bottom)/2,cy=mid-h/2,pin=kind==='pin',gap=pin?8:6,x0=line.right+gap;
- const free=(x,y)=>{
-  if(x<margin||x>maxX||y<margin||y>maxY)return false;
-  const box={left:x,top:y,right:x+w,bottom:y+h};
-  return !blocked.some(b=>intersects(box,b,pin?5:3))&&!used.some(b=>intersects(box,b,pin?9:6));
- };
- const hit=(x,y)=>free(x,y)?{x,y}:null;
- const node=el.matches('[data-node],[data-overview-node],.flow-node,.arrow-step');
- const below=node?owner:line,above=node?owner:first;
- const centered=r=>(r.left+r.right-w)/2;
- // Point at the selected words. A clear line end is only a fallback.
- if(kind==='pin'||kind==='add'){
-  const down=hit(centered(below),below.bottom+gap);
-  if(down)return down;
-  const up=hit(centered(above),above.top-h-gap);
-  if(up)return up;
-  for(const offset of [w+10,-w-10]){
-   if(Math.abs(offset)+w/2>(below.right-below.left)/2)break;
-   const nearby=hit(centered(below)+offset,below.bottom+gap)||hit(centered(above)+offset,above.top-h-gap);
-   if(nearby)return nearby;
-  }
- }
- const right=node?owner.right+gap:x0,left=(node?owner:line).left-w-gap;
- const btn=hit(right,cy)||hit(left,cy);
- if(btn)return btn;
- // Prefer gaps around the exact line and then its nearest unobstructed margin.
- const candidates=[];
- const add=(x,y,penalty=0)=>{x=clamp(x,margin,maxX);y=clamp(y,margin,maxY);
-  if(free(x,y))candidates.push({x,y,score:Math.hypot(x-x0,y-cy)+penalty});};
- for(const y of [line.top-h-5,line.bottom+5,owner.top-h-5,owner.bottom+5]){
-  for(const x of [line.right-w/2,line.right,line.left])add(x,y,4);
- }
- for(const r of [...used,...blocked]){
-  if(r.bottom<cy-2*h||r.top>cy+3*h)continue;
-  if(r.top<=mid&&r.bottom>=mid){add(r.right+6,cy);add(r.left-w-6,cy);}
-  if(r.left<line.right+w&&r.right>line.right-w){add(x0,r.top-h-6,5);add(x0,r.bottom+6,5);}
- }
- add(owner.right+6,cy);add(owner.left-w-6,cy);
- if(candidates.length)return candidates.sort((a,b)=>a.score-b.score)[0];
- // Search outward from the anchor when adjacent rows are occupied.
- for(let radius=8;radius<Math.max(innerWidth,innerHeight)+w;radius+=8){
-  for(let d=0;d<=radius;d+=8)for(const n of d?[d,-d]:[0]){
-   const pos=hit(x0+n,cy-radius)||hit(x0+n,cy+radius)||hit(x0+radius,cy+n)||hit(x0-radius,cy+n);
-   if(pos)return pos;
-  }
- }
- return null;
-}
-function draw(){
- drawFrame=0;hidePreview();marks.replaceChildren();const used=[],blocked=protectedRects();
- for(const c of data.comments){if(c.displayNumber==null)continue;const found=locate(c.anchor);if(!found?.range)continue;
- const rects=[...found.range.getClientRects()].filter(r=>r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth);if(!rects.length)continue;
- if(!editor.hidden&&editId===c.id)for(const r of rects)paint(r);
- const size=String(c.displayNumber).length>2?32:26;
- const pos=freePosition(size,size,found,used,blocked,'pin');if(!pos)continue;
- const b=document.createElement('button');b.type='button';b.className='pc-pin';b.textContent=c.displayNumber;b.setAttribute('aria-label','评论 '+c.displayNumber+'，点击编辑');b.dataset.commentId=c.id;
- // Rotate only the background so the point faces the nearest part of the quote.
- const cx=pos.x+size/2,cy=pos.y+size/2;
- let angle=-45,dist=Infinity;
- for(const r of rects){
-  const dx=clamp(cx,r.left,r.right)-cx,dy=clamp(cy,r.top,r.bottom)-cy;
-  if(dx*dx+dy*dy<dist){dist=dx*dx+dy*dy;angle=Math.atan2(dy,dx)*180/Math.PI+45;}
- }
- b.style.setProperty('--pc-size',size+'px');b.style.setProperty('--pc-angle',angle+'deg');
- Object.assign(b.style,{left:pos.x+'px',top:pos.y+'px'});used.push({left:pos.x,top:pos.y,right:pos.x+size,bottom:pos.y+size});
- b.onmouseenter=()=>showPreview(c,b);b.onmouseleave=hidePreview;b.onfocus=()=>showPreview(c,b);b.onblur=hidePreview;b.onclick=()=>openEditor(c.anchor,c.body,c.id);marks.append(b);
- }
- if(!editor.hidden&&!editId&&pending){const f=locate(pending);if(f?.range)for(const r of f.range.getClientRects())paint(r);}if(!editor.hidden)positionEditor(blocked);
-}
-function paint(r,hover=false){const m=document.createElement('span');m.className=hover?'pc-mark pc-hover':'pc-mark';Object.assign(m.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});marks.append(m);}
-function hidePreview(){preview.hidden=true;marks.querySelectorAll('.pc-hover').forEach(m=>m.remove());}
-function showPreview(c,b){
- if(!editor.hidden)return;hidePreview();preview.textContent=c.body||'未填写评论';preview.hidden=false;
- const found=locate(c.anchor);
- if(found?.range)for(const rect of found.range.getClientRects())if(rect.width&&rect.height)paint(rect,true);
- const pos=freePosition(preview.offsetWidth,preview.offsetHeight,found,[...marks.querySelectorAll('.pc-pin')].map(e=>e.getBoundingClientRect()));
- if(!pos){preview.hidden=true;return;}Object.assign(preview.style,{left:pos.x+'px',top:pos.y+'px'});
-}
-// The composer stays local to the selection or pin, never resizing the canvas.
-function positionEditor(blocked=protectedRects()){
- const f=pending&&locate(pending);
- const lines=Array.from(f?.range?.getClientRects()||[]).filter(r=>r.width&&r.height&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth);
- if(!lines.length){closeEditor(false);return;}
- const pins=[...marks.querySelectorAll('.pc-pin')];
- const pin=editId&&pins.find(b=>b.dataset.commentId===editId)?.getBoundingClientRect();
- const quote=lines[lines.length-1],start=lines[0],anchor=pin||quote;
- const tools=document.getElementById('plan-tools')?.getBoundingClientRect();
- const keep=[...lines,...pins.map(b=>b.getBoundingClientRect())];
- if(tools)keep.push(tools);
- const margin=12,gap=10,w=editor.offsetWidth;
- const cx=(anchor.left+anchor.right)/2,cy=(anchor.top+anchor.bottom)/2;
- const low=Math.max(anchor.bottom,quote.bottom),high=Math.min(anchor.top,start.top);
- const room=Math.max(innerHeight-low,high)-margin-gap;
- editor.style.maxHeight=Math.min(innerHeight-2*margin,Math.max(80,room))+'px';
- const h=editor.offsetHeight,choices=[];
- function add(x,y){
-  x=clamp(x,margin,innerWidth-w-margin);y=clamp(y,margin,innerHeight-h-margin);
-  const r={left:x,top:y,right:x+w,bottom:y+h};
-  const overlaps=rects=>rects.some(b=>intersects(r,b,4));
-  // Prefer local whitespace. In dense layouts a floating editor can cover
-  // neighboring content, but keep the selected text and its pin in view.
-  const priority=overlaps(keep)?2:overlaps(blocked)?1:0;
-  choices.push({x,y,priority});
- }
- if(pin){
-  const y=pin.top>=quote.bottom?quote.bottom+6:pin.bottom<=start.top?start.top-h-6:cy-h/2;
-  add(pin.right+12,y);add(pin.left-w-12,y);
- }
- add(cx-w/2,low+gap);
- if(!pin&&choices[0].priority){
-  // Slide along the same line only while the selection stays over the editor.
-  for(const b of [...blocked,...keep]){
-   if(b.bottom<=low||b.top>=low+gap+h+4)continue;
-   for(const x of [b.right+8,b.left-w-8])if(x+12<cx&&x+w-12>cx)add(x,low+gap);
-  }
- }
- add(cx-w/2,high-h-gap);
- add(Math.max(quote.right,anchor.right)+gap,cy-h/2);
- add(Math.min(quote.left,anchor.left)-w-gap,cy-h/2);
- const pos=choices.reduce((best,p)=>p.priority<best.priority?p:best);
- Object.assign(editor.style,{left:pos.x+'px',top:pos.y+'px'});
-}
-function selection(){if(!editor.hidden||document.querySelector('dialog[open]')){bubble.hidden=true;return;}const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount||!s.toString().trim()){bubble.hidden=true;return;}const r=s.getRangeAt(0);if(!world.contains(r.startContainer)||!world.contains(r.endContainer)){bubble.hidden=true;return;}pending=anchor(r);if(!pending){bubble.hidden=true;return;}bubble.hidden=false;const pos=freePosition(bubble.offsetWidth,bubble.offsetHeight,{el:r.commonAncestorContainer.nodeType===3?r.commonAncestorContainer.parentElement:r.commonAncestorContainer,range:r},[...marks.querySelectorAll('.pc-pin')].map(e=>e.getBoundingClientRect()),undefined,'add');if(pos)Object.assign(bubble.style,{left:pos.x+'px',top:pos.y+'px'});else bubble.hidden=true;}
-function sizeInput(){textarea.style.height='auto';textarea.style.height=Math.min(160,textarea.scrollHeight)+'px';schedule();}
-function saveDraft(){if(!pending)return;const k=draftKey(pending,editId);if(textarea.value.trim())data.drafts[k]={anchor:pending,text:textarea.value,editId};else delete data.drafts[k];persist();}
-function openEditor(a,text='',id=null){lastFocus=document.activeElement;pending=a;editId=id;const d=data.drafts[draftKey(a,id)];textarea.value=d?.text??text;editor.classList.toggle('pc-editing',!!id);editor.querySelector('.pc-edit-actions').hidden=!id;editor.setAttribute('aria-label',id?'编辑评论':'添加评论');preview.hidden=true;bubble.hidden=true;editor.hidden=false;getSelection()?.removeAllRanges();sizeInput();textarea.focus({preventScroll:true});schedule();if(!locate(a))message('原文已变化，评论保留，待重新定位。');}
-function closeEditor(restore=true){saveDraft();editor.hidden=true;preview.hidden=true;schedule();if(restore)lastFocus?.focus?.({preventScroll:true});}
-function submit(){const body=textarea.value.trim(),now=new Date().toISOString();if(!body&&!editId)return;if(editId){const c=data.comments.find(c=>c.id===editId);if(c){c.body=body;c.updatedAt=now;}}
- else data.comments.push({id:crypto.randomUUID?.()||'c-'+Date.now().toString(36),number:Math.max(0,...data.comments.map(c=>c.number))+1,anchor:pending,body,status:'open',replies:[],createdAt:now,updatedAt:now});
- delete data.drafts[draftKey(pending,editId)];editor.hidden=true;pending=null;editId=null;persist();}
-function serialized(){data.sourceURL=data.sourceURL||location.href;dataNode.textContent=json();const root=document.documentElement.cloneNode(true);root.querySelectorAll('[data-pc-runtime],[data-plan-runtime],#plan-image-annotation-layer').forEach(e=>e.remove());root.querySelector('#canvas')?.style.removeProperty('transform');root.querySelectorAll('dialog[open]').forEach(e=>e.removeAttribute('open'));root.querySelectorAll('.panning,.hand-mode').forEach(e=>e.classList.remove('panning','hand-mode'));const p=root.querySelector('#plan-image-picture');if(p){p.hidden=true;p.removeAttribute('src');p.removeAttribute('style');}if(!root.querySelector('base')){const b=document.createElement('base');b.href=new URL('.',document.baseURI).href;root.querySelector('head').prepend(b);}return '<!doctype html>\n'+root.outerHTML;}
-function exportFile(){const a=document.createElement('a'),blob=new Blob([serialized()],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob);a.href=url;let name=decodeURIComponent(location.pathname.split('/').pop()||'产品方案.html').replace(/_含评论(?: \(\d+\))?(?=\.html$)/,'');a.download=name.replace(/\.html?$/,'')+'_含评论.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}
-
-editor.addEventListener('click',e=>{const action=e.target.closest('[data-action]')?.dataset.action;if(action==='submit'||action==='save')submit();if(action==='cancel'){if(pending)delete data.drafts[draftKey(pending,editId)];editor.hidden=true;persist();lastFocus?.focus?.({preventScroll:true});}if(action==='delete'){const c=data.comments.find(c=>c.id===editId);if(c){undoId=c.id;c.deletedAt=new Date().toISOString();c.updatedAt=c.deletedAt;delete data.drafts[draftKey(pending,editId)];editor.hidden=true;persist();message('评论已删除',true);}}});
-textarea.addEventListener('input',()=>{saveDraft();sizeInput();});textarea.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!e.isComposing){e.preventDefault();submit();}});bubble.addEventListener('pointerdown',e=>e.preventDefault());bubble.querySelector('button').onclick=()=>pending&&openEditor(pending);
-document.addEventListener('selectionchange',()=>requestAnimationFrame(selection));document.addEventListener('pointerup',()=>requestAnimationFrame(selection));document.addEventListener('pointerdown',e=>{if(!e.target.closest('.pc-ui')){bubble.hidden=true;preview.hidden=true;if(!editor.hidden)closeEditor(false);}});
-document.addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='Escape'){if(!editor.hidden){e.preventDefault();e.stopPropagation();closeEditor();}else {bubble.hidden=true;preview.hidden=true;getSelection()?.removeAllRanges();}}if((e.metaKey||e.ctrlKey)&&e.shiftKey&&e.key.toLowerCase()==='m'){selection();if(pending){e.preventDefault();openEditor(pending);}}if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==='s'&&(data.comments.length||Object.keys(data.drafts).length)){e.preventDefault();saveDraft();exportFile();}},true);
-window.addEventListener('resize',()=>{bubble.hidden=true;preview.hidden=true;schedule();});window.addEventListener('scroll',()=>{bubble.hidden=true;preview.hidden=true;schedule();},true);document.fonts?.ready.then(schedule);world.addEventListener('wheel',()=>{bubble.hidden=true;preview.hidden=true;schedule();},{passive:true});new MutationObserver(()=>{bubble.hidden=true;schedule();}).observe(world,{attributes:true,subtree:true,attributeFilter:['style','open','hidden','class']});window.addEventListener('storage',e=>{if(e.key===key&&e.newValue){try{data=merge(data,JSON.parse(e.newValue));refreshNumbers();dataNode.textContent=json();schedule();}catch{}}});
-window.planComments={list:()=>JSON.parse(JSON.stringify(data.comments.filter(c=>!c.deletedAt))),serialize:serialized,export:exportFile,get documentId(){return data.documentId;}};dataNode.textContent=json();schedule();
-})();</script>
 
 </body>
 </html>
