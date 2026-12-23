@@ -110,12 +110,12 @@ p{margin:0 0 12px}ol,ul{margin:0;padding-left:24px}li+li{margin-top:8px}
 @media print{body{background:#fff}#canvas{padding:20px}.section{break-inside:avoid}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
 <style id="plan-view-style">
-html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-#plan-stage{position:fixed;inset:0;overflow:hidden;touch-action:none;overscroll-behavior:none;background:var(--canvas-bg,#fff)}
-#plan-stage>#canvas{position:absolute;left:0;top:0;margin:0;transform-origin:0 0;background:transparent;border:0;box-shadow:none}
+@media screen{
+ #plan-stage{min-width:max-content;padding-top:24px}
+ #plan-stage>#canvas{margin:0 auto;width:calc(var(--canvas-width) - 96px + 2 * var(--gutter));--gutter:clamp(16px,calc(50vw - 640px),48px);padding-inline:var(--gutter)}
+}
 #canvas :is(h1,h2,h3,h4,p,li,th,td,code,figcaption,.node,.arrow-step,.edge-label,.lane-head,.line-note,.rule,svg text){user-select:text;-webkit-user-select:text;cursor:text}
 #plan-stage.hand-mode,#plan-stage.hand-mode *{cursor:grab!important}#plan-stage.panning,#plan-stage.panning *{cursor:grabbing!important}
-#plan-tools{position:fixed;z-index:100}
 .plan-toolbar{
  right:16px;top:16px;display:flex;align-items:center;gap:1px;padding:3px;
  border-radius:20px;border:1px solid #dfe3e9;background:#fff;color:#202631;box-shadow:0 2px 8px #17274014;
@@ -134,7 +134,6 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   --tool-rule:#ffffff2b;--tool-focus:#fff;--tool-shadow:0 .5px 1px #17233a3d;--tool-icon:drop-shadow(0 .5px .7px #12223924);
  }
  @supports (backdrop-filter:url(#plan-lens) blur(1px)){
-  :where(body:has(#plan-lens-canvas) #plan-tools){--plan-lens:url(#plan-lens-canvas) blur(.32px)}
   :where(body:has(#plan-lens-image) .plan-image-tools){--plan-lens:url(#plan-lens-image) blur(.32px)}
   .plan-toolbar{backdrop-filter:blur(.65px) saturate(150%) contrast(.74) var(--plan-lens,)}
  }
@@ -149,12 +148,9 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .plan-toolbar button:disabled{opacity:.32;cursor:default}
 .plan-toolbar button:focus-visible{outline:2px solid var(--tool-focus,#315f91);outline-offset:-2px}
 .plan-toolbar svg{filter:var(--tool-icon,none);width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.plan-toolbar .plan-scale{width:54px;font:550 13px/1 var(--plan-sans,"Montserrat",sans-serif);font-variant-numeric:tabular-nums;letter-spacing:0}
-.plan-toolbar .plan-scale span{text-shadow:var(--tool-shadow,none);font:inherit;font-variant-numeric:tabular-nums}
 .plan-toolbar .tool-divider{width:1px;height:16px;background:var(--tool-rule,#20304930);margin:0 4px}
 @media(pointer:coarse){.plan-toolbar button{min-width:44px;height:44px}}
 #canvas iframe{touch-action:auto}.modal-body,dialog,[data-scrollable]{overscroll-behavior:contain}
-@media print{html,body{height:auto;overflow:visible}#plan-stage{position:static;overflow:visible;background:none}#plan-stage>#canvas{position:relative;transform:none!important}#plan-tools{display:none}}
 </style>
 <style id="plan-image-viewer-style">
 #canvas [data-image-preview]{cursor:zoom-in}
@@ -165,7 +161,6 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 #plan-image-dialog::backdrop{background:rgba(232,242,245,.32);backdrop-filter:blur(10px) saturate(1.05);-webkit-backdrop-filter:blur(10px) saturate(1.05)}
 #plan-image-dialog [hidden]{display:none!important}
 #plan-image-title{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-body:has(#plan-image-dialog[open]) #plan-tools{visibility:hidden}
 #plan-image-dialog .plan-image-tools{position:absolute;z-index:2}
 #plan-image-next[hidden]+.tool-divider{display:none}
 #plan-image-viewport{display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);place-items:center;position:absolute;inset:64px 0 0;overflow:hidden;touch-action:none;overscroll-behavior:contain;cursor:default}
@@ -303,13 +298,6 @@ button.doc-link:hover{background-color:#eef5ff}
 </style>
 </head>
 <body>
-<nav id="plan-tools" class="plan-toolbar" aria-label="视图缩放">
-<button type="button" id="plan-minus" aria-label="缩小" title="缩小"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h12"/></svg></button>
-<button type="button" id="plan-reset" class="plan-scale" aria-label="恢复原始大小（100%）" aria-describedby="plan-zoom" title="恢复 100%"><span id="plan-zoom">100%</span></button>
-<button type="button" id="plan-plus" aria-label="放大" title="放大"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h12M10 4v12"/></svg></button>
-<span class="tool-divider" aria-hidden="true"></span>
-<button type="button" id="plan-fit" aria-label="适合宽度" title="适合宽度"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M2 4v12M18 4v12M5 10h10m-7-3-3 3 3 3m4-6 3 3-3 3"/></svg></button>
-</nav>
 <div id="plan-stage"><main id="canvas">
 <h1 id="scope">同用户多工单录音</h1>
 <section class="section" id="recording-rule" data-section="recording-rule">
@@ -353,14 +341,14 @@ button.doc-link:hover{background-color:#eef5ff}
 <div class="w" id="recording-node-merge" data-node style="left:511px;top:140px;width:298px;height:72px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="recording-text-merge" style="color:#202631;">按现有规则匹配合并上门工单<br>B、C 与 A 合并上门</div></div>
 <div class="w" id="recording-node-record" data-node style="left:115px;top:260px;width:298px;height:72px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="recording-text-record" style="color:#202631;">B、C 跳过上门扫码<br>App 按原规则录音和切单</div></div>
 <div class="w" id="recording-node-visitApi" data-node data-flow-note style="left:479px;top:244px;width:362px;height:104px;background:#ffffff;border:var(--flow-border) dashed #505a68"><div class="nt" data-selectable data-flow-anchor="recording-text-visitApi" style="color:#202631;">combinedVisit　<slot name="link-visit"></slot><br>传当前工单 ID 和服务订单 ID。<br>未匹配时，该工单按普通流程确认上门。</div></div>
-<div class="w" id="recording-node-send" data-node style="left:115px;top:380px;width:298px;height:72px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="recording-text-send" style="color:#202631;">以 A 的一段录音为例<br>上传文件，提交 A 的录音信息</div></div>
+<div class="w" id="recording-node-send" data-node style="left:115px;top:380px;width:298px;height:72px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="recording-text-send" style="color:#202631;">达到分段时长、切换阶段或停录时<br>App 上传录音文件，再调用保存接口</div></div>
 <div class="w" id="recording-node-store" data-node style="left:511px;top:380px;width:298px;height:72px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="recording-text-store" style="color:#202631;">保存 A 的录音记录<br>向 App 返回保存结果</div></div>
 <div class="w" id="recording-node-uploadApi" data-node data-flow-note style="left:83px;top:487px;width:362px;height:108px;background:#ffffff;border:var(--flow-border) dashed #505a68"><div class="nt" data-selectable data-flow-anchor="recording-text-uploadApi" style="color:#202631;">addServiceRecording　<slot name="link-upload"></slot><br>App 每段只上传一次，传 A 的工单 ID、<br>录音地址、阶段和起止时间等信息。</div></div>
 <div class="w" id="recording-node-find" data-node style="left:500px;top:504px;width:320px;height:78px;background:#ffffff;border:var(--flow-border) solid #e00000;"><div class="nt" data-selectable data-flow-anchor="recording-text-find" style="color:#e00000;">按合并上门规则查找同一工程师<br>本次上门的其他工单，逐单判断</div></div>
 <div class="w" id="recording-node-eligible" data-node style="left:523px;top:597px;width:274px;height:112px"><svg class="s" style="left:0;top:0;width:274px;height:112px" viewBox="0 0 274 112"><polygon points="137,1 273,56 137,111 1,56" fill="#ffffff" stroke="#e00000" stroke-width="1.75"/></svg><div class="nt" data-selectable data-flow-anchor="recording-text-eligible" style="color:#e00000;top:-2px;">这张工单已上门，<br>且未完成、未取消？</div></div>
 <div class="w" id="recording-node-skip" data-node style="left:468px;top:740px;width:178px;height:74px;background:#ffffff;border:var(--flow-border) solid #e00000;"><div class="nt" data-selectable data-flow-anchor="recording-text-skip" style="color:#e00000;">本段不同步给该单<br>保留已有录音</div></div>
 <div class="w" id="recording-node-copy" data-node style="left:674px;top:740px;width:178px;height:74px;background:#ffffff;border:var(--flow-border) solid #e00000;"><div class="nt" data-selectable data-flow-anchor="recording-text-copy" style="color:#e00000;">在该单的同一阶段<br>增加一条录音记录</div></div>
-<div class="w" id="recording-node-return" data-node data-flow-note style="left:83px;top:623px;width:362px;height:100px;background:#ffffff;border:var(--flow-border) dashed #e00000"><div class="nt" data-selectable data-flow-anchor="recording-text-return" style="color:#e00000;">服务端异步处理，App 无需等待<br>App 不用再为 B、C 分别上传录音。<br>A 的录音未保存成功时，不触发同步。</div></div>
+<div class="w" id="recording-node-return" data-node data-flow-note style="left:83px;top:623px;width:362px;height:100px;background:#ffffff;border:var(--flow-border) dashed #e00000"><div class="nt" data-selectable data-flow-anchor="recording-text-return" style="color:#e00000;">工单 A 的本段录音保存成功后<br>服务端异步查询同次上门的其他工单，<br>只同步给符合条件的工单。App 无需等待。</div></div>
 </div></template>
 <span class="plan-note lane-action" slot="link-visit"><button type="button" class="doc-link" data-doc="visit" aria-haspopup="dialog" aria-controls="doc-visit">查看接口文档<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6m0-6-8 8m-1-7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></button></span>
 <span class="plan-note lane-action" slot="link-upload"><button type="button" class="doc-link" data-doc="upload" aria-haspopup="dialog" aria-controls="doc-upload">查看接口文档<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6m0-6-8 8m-1-7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></button></span>
@@ -383,7 +371,7 @@ button.doc-link:hover{background-color:#eef5ff}
 <div class="example-block"><b>中断记录按原规则处理</b>工程师主动结束 App 进程时，中断记录不随录音同步到其他工单。</div>
 </aside>
 </div>
-<script type="application/json" id="recording-swimlane-spec">{"title":"","layout":"swimlane","comments":false,"colWidth":368,"rowHeight":120,"columns":["工程师 App","工单服务端"],"stages":[{"name":"合并上门","rows":2},{"name":"上传录音","rows":1},{"name":"同步录音","rows":3}],"nodes":[{"id":"visit","col":0,"row":0,"text":"A 已确认上门\n工程师依次在 B、C 确认上门","w":298,"h":72,"type":"start","dy":-4},{"id":"merge","col":1,"row":0,"text":"按现有规则匹配合并上门工单\nB、C 与 A 合并上门","w":298,"h":72,"type":"box","dy":-4},{"id":"record","col":0,"row":1,"text":"B、C 跳过上门扫码\nApp 按原规则录音和切单","w":298,"h":72,"type":"box","dy":-4},{"id":"visitApi","col":1,"row":1,"text":"combinedVisit\n传当前工单 ID 和服务订单 ID。\n未匹配时，该工单按普通流程确认上门。","w":362,"h":104,"type":"note","dy":-4,"doc":"visit"},{"id":"send","col":0,"row":2,"text":"以 A 的一段录音为例\n上传文件，提交 A 的录音信息","w":298,"h":72,"type":"box","dy":-4},{"id":"store","col":1,"row":2,"text":"保存 A 的录音记录\n向 App 返回保存结果","w":298,"h":72,"type":"box","dy":-4},{"id":"uploadApi","col":0,"row":3,"text":"addServiceRecording\nApp 每段只上传一次，传 A 的工单 ID、\n录音地址、阶段和起止时间等信息。","w":362,"h":108,"type":"note","dy":1,"doc":"upload"},{"id":"find","col":1,"row":3,"text":"按合并上门规则查找同一工程师\n本次上门的其他工单，逐单判断","w":320,"h":78,"type":"box","color":"red","dy":3},{"id":"eligible","col":1,"row":4,"text":"这张工单已上门，\n且未完成、未取消？","w":274,"h":112,"type":"decision","color":"red","dy":-7},{"id":"skip","col":1,"row":5,"text":"本段不同步给该单\n保留已有录音","w":178,"h":74,"type":"box","color":"red","dx":-103,"dy":-3},{"id":"copy","col":1,"row":5,"text":"在该单的同一阶段\n增加一条录音记录","w":178,"h":74,"type":"box","color":"red","dx":103,"dy":-3},{"id":"return","col":0,"row":4,"text":"服务端异步处理，App 无需等待\nApp 不用再为 B、C 分别上传录音。\nA 的录音未保存成功时，不触发同步。","w":362,"h":100,"type":"note","dy":13,"color":"red"}],"edges":[{"from":"visit","to":"merge","exit":"right","enter":"left"},{"from":"merge","to":"record","exit":"bottom","enter":"top","via":233},{"from":"record","to":"send","exit":"bottom","enter":"top"},{"from":"send","to":"store","exit":"right","enter":"left"},{"from":"store","to":"find","exit":"bottom","enter":"top","color":"red","label":"保存成功"},{"from":"find","to":"eligible","exit":"bottom","enter":"top","color":"red"},{"from":"eligible","to":"skip","exit":"bottom","enter":"top","label":"否","color":"red","via":727},{"from":"eligible","to":"copy","exit":"bottom","enter":"top","label":"是","color":"red","via":727}]}</script>
+<script type="application/json" id="recording-swimlane-spec">{"title":"","layout":"swimlane","comments":false,"colWidth":368,"rowHeight":120,"columns":["工程师 App","工单服务端"],"stages":[{"name":"合并上门","rows":2},{"name":"上传录音","rows":1},{"name":"同步录音","rows":3}],"nodes":[{"id":"visit","col":0,"row":0,"text":"A 已确认上门\n工程师依次在 B、C 确认上门","w":298,"h":72,"type":"start","dy":-4},{"id":"merge","col":1,"row":0,"text":"按现有规则匹配合并上门工单\nB、C 与 A 合并上门","w":298,"h":72,"type":"box","dy":-4},{"id":"record","col":0,"row":1,"text":"B、C 跳过上门扫码\nApp 按原规则录音和切单","w":298,"h":72,"type":"box","dy":-4},{"id":"visitApi","col":1,"row":1,"text":"combinedVisit\n传当前工单 ID 和服务订单 ID。\n未匹配时，该工单按普通流程确认上门。","w":362,"h":104,"type":"note","dy":-4,"doc":"visit"},{"id":"send","col":0,"row":2,"text":"达到分段时长、切换阶段或停录时\nApp 上传录音文件，再调用保存接口","w":298,"h":72,"type":"box","dy":-4},{"id":"store","col":1,"row":2,"text":"保存 A 的录音记录\n向 App 返回保存结果","w":298,"h":72,"type":"box","dy":-4},{"id":"uploadApi","col":0,"row":3,"text":"addServiceRecording\nApp 每段只上传一次，传 A 的工单 ID、\n录音地址、阶段和起止时间等信息。","w":362,"h":108,"type":"note","dy":1,"doc":"upload"},{"id":"find","col":1,"row":3,"text":"按合并上门规则查找同一工程师\n本次上门的其他工单，逐单判断","w":320,"h":78,"type":"box","color":"red","dy":3},{"id":"eligible","col":1,"row":4,"text":"这张工单已上门，\n且未完成、未取消？","w":274,"h":112,"type":"decision","color":"red","dy":-7},{"id":"skip","col":1,"row":5,"text":"本段不同步给该单\n保留已有录音","w":178,"h":74,"type":"box","color":"red","dx":-103,"dy":-3},{"id":"copy","col":1,"row":5,"text":"在该单的同一阶段\n增加一条录音记录","w":178,"h":74,"type":"box","color":"red","dx":103,"dy":-3},{"id":"return","col":0,"row":4,"text":"工单 A 的本段录音保存成功后\n服务端异步查询同次上门的其他工单，\n只同步给符合条件的工单。App 无需等待。","w":362,"h":100,"type":"note","dy":13,"color":"red"}],"edges":[{"from":"visit","to":"merge","exit":"right","enter":"left"},{"from":"merge","to":"record","exit":"bottom","enter":"top","via":233},{"from":"record","to":"send","exit":"bottom","enter":"top"},{"from":"send","to":"store","exit":"right","enter":"left"},{"from":"store","to":"find","exit":"bottom","enter":"top","color":"red","label":"保存成功"},{"from":"find","to":"eligible","exit":"bottom","enter":"top","color":"red"},{"from":"eligible","to":"skip","exit":"bottom","enter":"top","label":"否","color":"red","via":727},{"from":"eligible","to":"copy","exit":"bottom","enter":"top","label":"是","color":"red","via":727}]}</script>
 <script>
 (() => {
 const host=document.getElementById('recording-flow');
@@ -430,165 +418,37 @@ for (const modal of document.querySelectorAll('.api-sheet')) {
   });
 }
 </script>
-<script id="plan-view-script">(() => {
-'use strict';
-const $=s=>document.querySelector(s),stage=$('#plan-stage'),world=$('#canvas');
-if(!stage||!world)return;
-const viewport=Object.freeze({minScale:.1,maxScale:2,initialMaxScale:1,initialMinScale:.65,fitPadding:32,buttonFactor:1.2,wheelDeltaLimit:100,panSensitivity:1,pinchSensitivity:.01});
-const view={x:0,y:24,scale:1};let bounds={width:world.offsetWidth,height:world.offsetHeight},interacted=false;
-const clamp=s=>Math.max(viewport.minScale,Math.min(viewport.maxScale,s));
-function markInteraction(){interacted=true;}
-function layout(){bounds={width:Math.max(world.offsetWidth,world.scrollWidth),height:Math.max(world.offsetHeight,world.scrollHeight)};}
-// Mac navigation: native wheel deltas pan, Ctrl-wheel pinch magnifies.
-// The browser supplies trackpad momentum; do not add another inertia/easing layer.
-let renderFrame=0;
-function paintView(){
- // Keep the scene in 2D so zoom changes can rasterize text and images at the visible scale.
- world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.scale})`;
- $('#plan-zoom').textContent=Math.round(view.scale*100)+'%';
- $('#plan-minus').disabled=view.scale<=viewport.minScale;
- $('#plan-plus').disabled=view.scale>=viewport.maxScale;
-}
-function apply(){if(renderFrame){cancelAnimationFrame(renderFrame);renderFrame=0;}paintView();}
-function scheduleView(){if(!renderFrame)renderFrame=requestAnimationFrame(()=>{renderFrame=0;paintView();});}
-function zoom(scale,cx=stage.clientWidth/2,cy=stage.clientHeight/2,defer=false){
- markInteraction();const next=clamp(scale);
- view.x=cx-(cx-view.x)/view.scale*next;view.y=cy-(cy-view.y)/view.scale*next;
- view.scale=next;if(defer)scheduleView();else apply();
-}
-function fit(){const p=viewport.fitPadding,s=Math.min(viewport.initialMaxScale,(stage.clientWidth-2*p)/bounds.width);view.scale=clamp(s);view.x=(stage.clientWidth-bounds.width*view.scale)/2;view.y=24;apply();}
-function initialView(){
- const fitted=clamp(Math.min(viewport.initialMaxScale,(stage.clientWidth-2*viewport.fitPadding)/bounds.width));
- if(fitted>=viewport.initialMinScale){fit();return;}
- view.scale=clamp(viewport.initialMaxScale);view.x=viewport.fitPadding;view.y=24;apply();
-}
-function preserve(el,mutation){markInteraction();const before=el.getBoundingClientRect();mutation();const after=el.getBoundingClientRect();view.x+=before.left-after.left;view.y+=before.top-after.top;apply();}
-$('#plan-minus').onclick=()=>zoom(view.scale/viewport.buttonFactor);$('#plan-plus').onclick=()=>zoom(view.scale*viewport.buttonFactor);$('#plan-fit').onclick=()=>{markInteraction();layout();fit();};$('#plan-reset').onclick=()=>zoom(1);
-$('#plan-minus').title='缩小（⌘−）';$('#plan-plus').title='放大（⌘+）';$('#plan-fit').title='适配（⌘0）';
-const wheelUnit=ev=>ev.deltaMode===1?16:ev.deltaMode===2?stage.clientHeight:1;
-let lastPointer=null,gesture=null,lastNativeGesture=-Infinity,spaceHeld=false,drag=null;
-const pointFor=ev=>{
- const r=stage.getBoundingClientRect();
- if(Number.isFinite(ev.clientX)&&Number.isFinite(ev.clientY)&&(ev.clientX!==0||ev.clientY!==0))return {x:ev.clientX-r.left,y:ev.clientY-r.top};
- return lastPointer||{x:stage.clientWidth/2,y:stage.clientHeight/2};
+<script id="plan-drag-script">(() => {
+const stage = document.getElementById('plan-stage');
+let drag = null;
+const stop = () => {
+  if (drag && stage.hasPointerCapture(drag.id)) stage.releasePointerCapture(drag.id);
+  drag = null;
+  stage.classList.remove('panning');
 };
-function scrollsInside(target,dx,dy){
- // iframe elements live in another Window; instanceof Element would miss them.
- for(let el=target?.nodeType===1?target:null;el&&el!==stage;el=el.parentElement){
-  const style=el.ownerDocument.defaultView.getComputedStyle(el);
-  const roomX=el.scrollWidth-el.clientWidth,roomY=el.scrollHeight-el.clientHeight;
-  if(/(auto|scroll)/.test(style.overflowX)&&roomX>1&&Math.abs(dx)>.01)return true;
-  if(/(auto|scroll)/.test(style.overflowY)&&roomY>1&&Math.abs(dy)>.01)return true;
- }
- return false;
-}
-function handleWheel(ev,point=pointFor(ev)){
- if(ev.defaultPrevented||document.querySelector('dialog[open]')||ev.target.closest('dialog'))return;
- const unit=wheelUnit(ev),dx=ev.deltaX*unit,dy=ev.deltaY*unit;
- if(!Number.isFinite(dx)||!Number.isFinite(dy))return;
- const pinch=ev.ctrlKey||ev.metaKey;
- if(!pinch&&scrollsInside(ev.target,dx,dy))return;
- if(ev.cancelable)ev.preventDefault();
- markInteraction();
- if(gesture)return; // Safari's gesturechange already applies the same physical gesture.
- if(pinch){
-  if(performance.now()-lastNativeGesture<80)return;
-  const delta=Math.max(-viewport.wheelDeltaLimit,Math.min(viewport.wheelDeltaLimit,dy));
-  zoom(view.scale*Math.exp(-delta*viewport.pinchSensitivity),point.x,point.y,true);
- }else{
-  // CSS-pixel deltas are independent of scale, including diagonal and inertial events.
-  view.x-=dx*viewport.panSensitivity;view.y-=dy*viewport.panSensitivity;scheduleView();
- }
-}
-stage.addEventListener('wheel',ev=>handleWheel(ev),{passive:false});
-function gestureAllowed(ev,p=pointFor(ev)){
- if(document.querySelector('dialog[open]'))return false;
- const target=ev.target?.nodeType===1?ev.target:null;
- if(target?.closest('input,select,dialog'))return false;
- return p.x>=0&&p.y>=0&&p.x<=stage.clientWidth&&p.y<=stage.clientHeight;
-}
-function startGesture(ev,p=pointFor(ev)){
- if(!gestureAllowed(ev,p))return;if(ev.cancelable)ev.preventDefault();markInteraction();
- gesture={scale:view.scale,wx:(p.x-view.x)/view.scale,wy:(p.y-view.y)/view.scale};lastNativeGesture=performance.now();
-}
-stage.addEventListener('gesturestart',ev=>startGesture(ev),{passive:false});
-function changeGesture(ev,p=pointFor(ev)){
- if(!gesture||!Number.isFinite(ev.scale)||ev.scale<=0)return;if(ev.cancelable)ev.preventDefault();
- const next=clamp(gesture.scale*ev.scale);view.scale=next;view.x=p.x-gesture.wx*next;view.y=p.y-gesture.wy*next;
- lastNativeGesture=performance.now();scheduleView();
-}
-stage.addEventListener('gesturechange',ev=>changeGesture(ev),{passive:false});
-function endGesture(ev){if(!gesture)return;if(ev.cancelable)ev.preventDefault();gesture=null;lastNativeGesture=performance.now();apply();}
-stage.addEventListener('gestureend',endGesture,{passive:false});
-function finishDrag(){if(!drag)return;const id=drag.id;drag=null;stage.classList.remove('panning');if(stage.hasPointerCapture(id))stage.releasePointerCapture(id);apply();}
-stage.addEventListener('pointerdown',ev=>{
- markInteraction();const hand=spaceHeld||ev.button===1;
- if(!hand&&(ev.button!==0||(ev.composedPath()[0]||ev.target).closest('h1,h2,h3,h4,p,li,th,td,code,figcaption,.node,.arrow-step,.edge-label,.lane-head,.line-note,.rule,.rule-box,text,tspan,button,a,input,textarea,select,summary,iframe,[contenteditable],[data-selectable],[data-image-preview]')))return;
- if(document.querySelector('dialog[open]'))return;
- ev.preventDefault();getSelection()?.removeAllRanges();drag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,vx:view.x,vy:view.y};stage.setPointerCapture(ev.pointerId);stage.classList.add('panning');
+stage.addEventListener('pointerdown', event => {
+  if (event.pointerType !== 'mouse' || ![0,1].includes(event.button)) return;
+  const target = event.composedPath()[0];
+  const hand = stage.classList.contains('hand-mode') || event.button === 1;
+  if (!hand && target.closest('h1,h2,h3,h4,p,li,th,td,code,button,a,[data-selectable]')) return;
+  event.preventDefault();
+  drag = {id:event.pointerId, x:event.clientX + scrollX, y:event.clientY + scrollY};
+  stage.setPointerCapture(drag.id);
+  stage.classList.add('panning');
 });
-stage.addEventListener('pointermove',ev=>{
- const r=stage.getBoundingClientRect();lastPointer={x:ev.clientX-r.left,y:ev.clientY-r.top};
- if(!drag||ev.pointerId!==drag.id)return;view.x=drag.vx+ev.clientX-drag.x;view.y=drag.vy+ev.clientY-drag.y;scheduleView();
+stage.addEventListener('pointermove', event => {
+  if (drag && drag.id === event.pointerId) window.scrollTo(drag.x-event.clientX, drag.y-event.clientY);
 });
-for(const type of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(type,ev=>{if(drag&&ev.pointerId===drag.id)finishDrag();});
-const isEditing=target=>target instanceof Element&&!!target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])');
-document.addEventListener('keydown',ev=>{
- if(isEditing(ev.target)||document.querySelector('dialog[open]'))return;
- if(ev.code==='Space'&&ev.target instanceof Element&&ev.target.closest('button,a,summary,[role="button"]'))return;
- if(ev.code==='Space'&&!ev.metaKey&&!ev.ctrlKey&&!ev.altKey){ev.preventDefault();spaceHeld=true;stage.classList.add('hand-mode');}
- if((ev.metaKey||ev.ctrlKey)&&!ev.altKey){
-  if(ev.key==='+'||ev.key==='='){ev.preventDefault();zoom(view.scale*viewport.buttonFactor);}
-  else if(ev.key==='-'){ev.preventDefault();zoom(view.scale/viewport.buttonFactor);}
-  else if(ev.key==='0'){ev.preventDefault();markInteraction();layout();fit();}
- }
-});
-document.addEventListener('keyup',ev=>{if(ev.code==='Space'){spaceHeld=false;stage.classList.remove('hand-mode');}});
-function clearGestures(){spaceHeld=false;gesture=null;stage.classList.remove('hand-mode');finishDrag();}
-window.addEventListener('blur',clearGestures);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearGestures();});
-
-
-
-// Wheel/gesture events do not bubble through an iframe, even when its body is transparent.
-// Bridge same-origin embedded prototypes; leave controls and scrollable content native.
-const bridgedFrames=new WeakSet(),bridgedDocuments=new WeakSet();
-function framePoint(frame,ev){
- const r=frame.getBoundingClientRect(),sr=stage.getBoundingClientRect();
- const sx=r.width/frame.offsetWidth,sy=r.height/frame.offsetHeight;
- return {x:r.left+(frame.clientLeft+ev.clientX)*sx-sr.left,y:r.top+(frame.clientTop+ev.clientY)*sy-sr.top};
+for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+  stage.addEventListener(type, event => {if (drag?.id === event.pointerId) stop();});
 }
-function connectFrame(frame){
- if(!bridgedFrames.has(frame)){bridgedFrames.add(frame);frame.addEventListener('load',()=>connectFrame(frame));}
- let doc;try{doc=frame.contentDocument;}catch{return;}
- if(!doc||bridgedDocuments.has(doc))return;
- bridgedDocuments.add(doc);
- const active=()=>frame.isConnected&&!document.querySelector('dialog[open]')&&!doc.querySelector('dialog[open]');
- doc.addEventListener('wheel',ev=>{
-  if(!active())return;
-  // A prototype surface owns ordinary scrolling, including its top/bottom limits.
-  // Only the surrounding presentation whitespace forwards to the parent canvas.
-  if(!ev.ctrlKey&&!ev.metaKey&&ev.target.closest('.phone,[data-prototype-surface]'))return;
-  handleWheel(ev,framePoint(frame,ev));
- },{passive:false});
- doc.addEventListener('gesturestart',ev=>{if(active())startGesture(ev,framePoint(frame,ev));},{passive:false});
- doc.addEventListener('gesturechange',ev=>{if(active())changeGesture(ev,framePoint(frame,ev));},{passive:false});
- doc.addEventListener('gestureend',ev=>{if(active())endGesture(ev);},{passive:false});
-}
-function connectFrames(){world.querySelectorAll('iframe').forEach(connectFrame);}
-new MutationObserver(records=>{if(records.some(r=>r.addedNodes.length))connectFrames();}).observe(world,{childList:true,subtree:true});
-connectFrames();
-
-function readyLayout(){layout();if(!interacted)initialView();}
-new ResizeObserver(readyLayout).observe(world);
-world.addEventListener('load',readyLayout,true);
-window.addEventListener('resize',()=>{layout();if(!interacted)initialView();else apply();});
-world.addEventListener('click',ev=>{
- const link=ev.target.closest('a[href^="#"]');if(!link)return;
- const target=document.getElementById(decodeURIComponent(link.hash.slice(1)));if(!target||!world.contains(target))return;
- ev.preventDefault();markInteraction();const r=target.getBoundingClientRect();view.y+=24-r.top;apply();
+document.addEventListener('keydown', event => {
+  if (event.code !== 'Space' || event.target.closest('button,a,dialog') || document.querySelector('dialog[open]')) return;
+  event.preventDefault();
+  stage.classList.add('hand-mode');
 });
-window.planCanvas={get view(){return {...view}},get bounds(){layout();return {...bounds}},viewport,zoom,cancelGesture:clearGestures,fit(){markInteraction();layout();fit();},setView(scale,x,y){markInteraction();view.scale=clamp(scale);view.x=x;view.y=y;apply();}};
-layout();initialView();document.fonts?.ready.then(readyLayout);
+document.addEventListener('keyup', event => {if (event.code === 'Space') stage.classList.remove('hand-mode');});
+window.addEventListener('blur', () => {stop();stage.classList.remove('hand-mode');});
 })();</script>
 <script id="plan-glass-script">(() => {
 'use strict';
@@ -603,12 +463,12 @@ function svgNode(name,attrs){
 const svg=svgNode('svg',{width:0,height:0,'aria-hidden':'true','data-plan-runtime':'',style:'position:absolute;pointer-events:none'});
 const defs=svgNode('defs',{});
 svg.append(defs);document.body.append(svg);
-const bars=[...document.querySelectorAll('#plan-tools,#plan-image-dialog .plan-image-tools')];
+const bars=[...document.querySelectorAll('#plan-image-dialog .plan-image-tools')];
 const observer=new ResizeObserver(entries=>{
  for(const {target:bar} of entries){
   const w=bar.offsetWidth,h=bar.offsetHeight;
   if(!w||!h)continue;
-  const id=bar.id==='plan-tools'?'plan-lens-canvas':'plan-lens-image';
+  const id='plan-lens-image';
   const old=defs.querySelector('#'+id);
   if(old&&old.dataset.size===w+'x'+h)continue;
   // A neutral interior and a curved sampling band along the capsule edge.
@@ -662,7 +522,7 @@ function showPicture(n){
  img.src=source.currentSrc||source.src;if(img.complete&&img.naturalWidth){img.hidden=false;fit();}
 }
 function open(n){
- lastFocus=triggers[n];window.planCanvas?.cancelGesture?.();
+ lastFocus=triggers[n];
  prev.hidden=next.hidden=triggers.length<2;
  modal.showModal();showPicture(n);$('plan-image-close').focus({preventScroll:true});
 }
