@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>同用户多工单录音</title>
+<title>同用户多工单录音产品方案</title>
 <style>
 :root{--canvas-width:1376px;--canvas-bg:#fff;--paper:#fff;--ink:#3d3d3d;--plan-heading:#1a1a1a;--line:#797979;--muted:#666;--red:#d9001b;--blue:#2468f2;--rule:#d7d7d7;font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--canvas-bg)}
 /* Prefer the named system cuts when a second PingFang family maps Heavy to 400. */
@@ -156,7 +156,23 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 #canvas iframe{touch-action:auto}.modal-body,dialog,[data-scrollable]{overscroll-behavior:contain}
 @media print{html,body{height:auto;overflow:visible}#plan-stage{position:static;overflow:visible;background:none}#plan-stage>#canvas{position:relative;transform:none!important}#plan-tools{display:none}}
 </style>
-
+<style id="plan-image-viewer-style">
+#canvas [data-image-preview]{cursor:zoom-in}
+#canvas button[data-image-preview]{display:block;max-width:100%;padding:0;border:0;background:transparent;line-height:0}
+#canvas [data-image-preview]:focus-visible{outline:2px solid #1762ba;outline-offset:4px}
+#plan-image-dialog{width:100vw;height:100vh;max-width:none;max-height:none;padding:0;margin:0;border:0;border-radius:0;overflow:hidden;background:transparent;color:#183039;color-scheme:light;overscroll-behavior:contain}
+#plan-image-dialog:focus{outline:none}
+#plan-image-dialog::backdrop{background:rgba(232,242,245,.32);backdrop-filter:blur(10px) saturate(1.05);-webkit-backdrop-filter:blur(10px) saturate(1.05)}
+#plan-image-dialog [hidden]{display:none!important}
+#plan-image-title{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body:has(#plan-image-dialog[open]) #plan-tools{visibility:hidden}
+#plan-image-dialog .plan-image-tools{position:absolute;z-index:2}
+#plan-image-next[hidden]+.tool-divider{display:none}
+#plan-image-viewport{display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);place-items:center;position:absolute;inset:64px 0 0;overflow:hidden;touch-action:none;overscroll-behavior:contain;cursor:default}
+#plan-image-picture{display:block;max-width:none;max-height:none;user-select:none;-webkit-user-drag:none;pointer-events:none;box-shadow:0 16px 42px rgba(24,48,57,.15)}
+#plan-image-error{position:absolute;top:45%;width:100%;margin:0;text-align:center;color:#183039}
+@media print{#plan-image-dialog{display:none!important}#plan-image-dialog::backdrop{display:none}}
+</style>
 <style id="plan-montserrat">
 /*!
 Copyright 2024 The Montserrat.Git Project Authors (https://github.com/JulietaUla/Montserrat.git)
@@ -264,55 +280,26 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 </style>
+
 <style id="recording-layout">
-.diagram{width:1080px;margin-bottom:24px}
-.node>span,.node .sub{display:block;white-space:nowrap}
-.plan-note{font-size:14px}
-.flow-note{position:absolute;white-space:nowrap}
-#scenarios{margin:0}
-.axis,.track{margin-left:144px;position:relative;width:936px}
-.axis{height:30px}
-.axis span{position:absolute;top:0;transform:translateX(-50%)}
-.axis span:first-child{transform:none}
-.axis span:last-child{transform:translateX(-100%)}
-.tracks{position:relative}
-.track{display:grid;grid-template-columns:repeat(24,1fr);height:40px;align-items:stretch}
-.track+.track{margin-top:7px}
-.track .label{position:absolute;right:calc(100% + 14px);width:130px;align-self:center}
-.bar,.segment,.mark{display:flex;align-items:center;justify-content:center;white-space:nowrap}
-.bar,.segment{border:1px solid var(--flow-divider)}
-.a{grid-column:1/20;justify-content:space-between;padding:0 14px}
-.b{grid-column:7/25;justify-content:space-between;padding:0 14px}
-.mark{grid-column:20/25}
-.segment{grid-column:span 6;border-color:var(--flow-red)}
-.segment+.segment{border-left:0}
-.tracks:after{content:"";position:absolute;top:-3px;bottom:-3px;left:885px;border-left:var(--flow-border) dashed var(--flow-red);pointer-events:none}
-#scenarios figcaption{display:flex;justify-content:space-between;gap:16px;margin:9px 0 0 144px}
+#recording-rule .plan-note{font-size:14px}
+#recording-rule .recording-layout{position:relative;margin:-20px 0 -38px -8px;width:1288px}
+#recording-flow{position:relative;width:912px;height:900px;margin:0}
+#recording-flow .lane-action{display:inline-block;vertical-align:middle;font:400 14px/1.72 var(--plan-sans)}
 button.doc-link{background-color:var(--paper)}
 button.doc-link:hover{background-color:#eef5ff}
+#sync-example{position:absolute;left:924px;top:124px;width:364px}
+#sync-example .rule-table{width:100%;margin:14px 0 12px}
+#sync-example :is(td,th){text-align:center}
+#sync-example :is(td,th):first-child{text-align:left}
+#sync-example .example-block{padding:12px 0 0;margin:13px 0 0;border-top:1px solid var(--flow-divider)}
+#sync-example .example-block b{display:block;margin-bottom:5px}
 .api-sheet{margin:auto;width:min(660px,90vw);max-height:82vh;padding:28px 32px;border:var(--flow-border) solid var(--flow-line);font:400 17px/1.72 var(--plan-sans);background:var(--paper);color:var(--ink);overscroll-behavior:contain;user-select:text;-webkit-user-select:text}
 .api-sheet h3{font:600 1.28em/1.3 var(--plan-serif);color:var(--plan-heading);margin:0 0 22px}
 .api-sheet form{float:right;font-size:14px}
 .api-sheet p{margin:14px 0 0;overflow-wrap:anywhere}
 .api-sheet code{font:400 .86em/1.72 var(--plan-mono);overflow-wrap:anywhere}
 [data-selectable]{user-select:text;-webkit-user-select:text;cursor:text}
-</style>
-<style id="recording-lane-layout">
-.recording-layout{position:relative;width:1302px;margin:-14px 0 -22px -14px}
-#recording-flow{display:block;position:relative;width:1302px;height:820px;margin:0}
-#decision-flow{position:relative;width:1280px;height:1634px;margin:0}
-#recording-flow>.plan-note,#decision-flow>.plan-note{font:400 14px/1.72 var(--plan-sans)}
-#recording-flow>.lane-action,#decision-flow>.lane-action{display:inline-block;vertical-align:middle}
-</style>
-<style id="relation-placement">
-#doc-list #lookup-lanes{position:relative;width:560px;height:111px;margin:6px 0 0 16px;overflow:clip}
-#visit-relations{position:absolute;left:920px;top:44px;width:376px;margin:0}
-#visit-relations .relation-definition{margin-top:8px}
-#visit-relations .relation-example{margin-top:10px}
-#visit-relations .rule-table{width:100%;margin:12px 0 0}
-#visit-relations .rule-table :is(th,td){text-align:center}
-#visit-relations .relation-use{display:grid;grid-template-columns:5em 1fr;gap:10px;margin-top:10px}
-#visit-relations .relation-use b{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -325,15 +312,14 @@ button.doc-link:hover{background-color:#eef5ff}
 </nav>
 <div id="plan-stage"><main id="canvas">
 <h1 id="scope">同用户多工单录音</h1>
-<p>合并上门后，只要还有一张工单可录，就继续当前录音。每次录音归发起录音的工单，完整性按每张工单分别计算。</p>
 <section class="section" id="recording-rule" data-section="recording-rule">
-<h2><span>01</span>　合并上门后，A、B、C 怎么关联？</h2>
-<p class="detail plan-note" data-selectable><b>服务听记试点</b>　<code>RecordFlowSwitch.isSessionV2 = true</code> 时按以下流程判断，未命中时沿用原录音流程。</p>
+<h2><span>01</span>　合并上门后，录音如何同步到其他工单？</h2>
+<p class="plan-note" data-selectable><b>业务场景</b>　A、B、C 都在服务中，工程师在 A 上一次讲完三单的报价。网点负责人和质检人员在 B、C 上也需要听到这段录音。<br><b class="changed-text">本次调整</b>　App 沿用现有录音、切单和上传流程。每段录音保存成功后，工单服务端将它同步给本次合并上门中仍在服务的其他工单。</p>
 <div class="recording-layout">
-<div class="diagram" id="recording-flow" data-diagram="recording" data-spec="recording-swimlane-spec" role="group" aria-label="A 首次上门，B 合并上门，工单服务端保存关联，App 触发录音判断">
+<div class="diagram" id="recording-flow" data-diagram="recording" data-spec="recording-swimlane-spec" role="group" aria-label="合并上门后，App 按原流程上传录音，工单服务端保存成功后异步同步给其他工单">
 <template shadowrootmode="open">
 <style id="recording-axureplan-flow-style">
-#recording-lanes{--flow-border:2px;position:relative;width:960px;height:820px;background:transparent;color:#202631;font-family:var(--plan-sans,"Montserrat","Plan PingFang SC",ui-sans-serif,-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif);-webkit-font-smoothing:antialiased}
+#recording-lanes{--flow-border:2px;position:relative;width:912px;height:900px;background:transparent;color:#202631;font-family:var(--plan-sans,"Montserrat","Plan PingFang SC",ui-sans-serif,-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif);-webkit-font-smoothing:antialiased}
 @media(min-resolution:2dppx){#recording-lanes{--flow-border:1.5px}}
 #recording-lanes .w,#recording-lanes .nt{box-sizing:border-box}
 #recording-lanes .w{position:absolute;overflow:visible}
@@ -350,48 +336,54 @@ button.doc-link:hover{background-color:#eef5ff}
 #recording-lanes .lb{display:inline-block;vertical-align:top;background:var(--canvas-bg,#fff);padding:0 6px;font-size:15px;font-weight:600;line-height:24px;text-align:center;white-space:nowrap}
 </style>
 <div id="recording-lanes">
-<div class="w" style="left:8px;top:120px;width:40px;height:244px;background:rgba(242,242,242,0.306)"><div class="band" data-selectable>首次上门</div></div>
-<div class="w" style="left:0;top:370px;width:960px;height:1px"><svg class="s" style="left:0;top:0;width:960px;height:1px" viewBox="0 0 960 1"><line x1="0" y1="0.5" x2="960" y2="0.5" stroke="#b5bdc9" stroke-dasharray="9,4"/></svg></div>
-<div class="w" style="left:8px;top:376px;width:40px;height:372px;background:rgba(242,242,242,0.306)"><div class="band" data-selectable>合并上门</div></div>
-<div class="w" style="left:0;top:754px;width:960px;height:1px"><svg class="s" style="left:0;top:0;width:960px;height:1px" viewBox="0 0 960 1"><line x1="0" y1="0.5" x2="960" y2="0.5" stroke="#b5bdc9" stroke-dasharray="9,4"/></svg></div>
-<div class="w" style="left:486px;top:44px;width:1px;height:756px;background:#b5bdc9"></div>
-<div class="w" style="left:100px;top:44px;width:352px;height:50px;background:#f2f2f2"><div class="ct" data-selectable>工程师 App</div></div>
-<div class="w" style="left:520px;top:44px;width:352px;height:50px;background:#f2f2f2"><div class="ct" data-selectable>工单服务端</div></div>
-<div class="w" style="left:0;top:0;width:960px;height:820px;pointer-events:none"><svg class="s" style="left:0;top:0;width:960px;height:820px" viewBox="0 0 960 820"><path d="M 412 184 L 478.5 184 L 478.5 184 L 545 184" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="536,179 536,189 545,184" fill="#505a68"/><path d="M 696 224 L 696 250 L 276 250 L 276 276" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="271,267 281,267 276,276" fill="#505a68"/><path d="M 276 348 L 276 376.5 L 276 376.5 L 276 405" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="271,396 281,396 276,405" fill="#505a68"/><path d="M 412 440 L 481.5 440 L 481.5 440 L 551 440" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="542,435 542,445 551,440" fill="#505a68"/><path d="M 696 479 L 696 505.5 L 696 505.5 L 696 532" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="691,523 701,523 696,532" fill="#e00000"/><path d="M 696 604 L 696 634 L 276 634 L 276 649" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="271,640 281,640 276,649" fill="#e00000"/></svg></div>
-<div class="w" id="recording-node-visitA" data-node style="left:140px;top:144px;width:272px;height:80px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="recording-text-visitA" style="color:#202631;">在工单 A 确认上门<br>用户扫码授权录音</div></div>
-<div class="w" id="recording-node-verifyA" data-node style="left:545px;top:144px;width:302px;height:80px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="recording-text-verifyA" style="color:#202631;">核实 A 的服务状态和用户录音授权<br>返回录音配置</div></div>
-<div class="w" id="recording-node-startA" data-node style="left:126px;top:276px;width:300px;height:72px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="recording-text-startA" style="color:#202631;">A 可录时起录，录音归 A<br>否则等待，条件变化后重判</div></div>
-<div class="w" id="recording-node-startRule" data-node data-flow-note style="left:514px;top:263px;width:364px;height:98px;background:#ffffff;border:var(--flow-border) dashed #505a68"><div class="nt" data-selectable data-flow-anchor="recording-text-startRule" style="color:#202631;">扫码授权后起录<br>设备须可用。仅扫码授权起录免测距。<br>录音按配置时长分段上传。</div></div>
-<div class="w" id="recording-node-visitB" data-node style="left:140px;top:405px;width:272px;height:70px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="recording-text-visitB" style="color:#202631;">在工单 B 点击「确认上门」</div></div>
-<div class="w" id="recording-node-merge" data-node style="left:551px;top:401px;width:290px;height:78px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="recording-text-merge" style="color:#202631;">B 匹配到当天已上门的 A<br>合并上门成功</div></div>
-<div class="w" id="recording-node-mergeApi" data-node data-flow-note style="left:94px;top:501px;width:364px;height:114px;background:#ffffff;border:var(--flow-border) dashed #505a68"><div class="nt" data-selectable data-flow-anchor="recording-text-mergeApi" style="color:#202631;">合并上门　combinedVisit　<slot name="link-visit"></slot><br>传 B 的工单 ID 和服务订单 ID。<br>未匹配时，B 按普通流程确认上门。</div></div>
-<div class="w" id="recording-node-save" data-node style="left:552px;top:532px;width:288px;height:72px;background:#ffffff;border:var(--flow-border) solid #e00000;"><div class="nt" data-selectable data-flow-anchor="recording-text-save" style="color:#e00000;">保存合并上门关系<br>将 B 关联到上门源单 A</div></div>
-<div class="w" id="recording-node-saveInfo" data-node data-flow-note style="left:920px;top:527px;width:376px;height:114px;background:#ffffff;border:var(--flow-border) dashed #505a68"><div class="nt" data-selectable data-flow-anchor="recording-text-saveInfo" style="color:#202631;">保存合并关系　<slot name="link-save"></slot><br>工单服务端复用工单原单关系表，<br>拟增「合并上门」类型，App 无需另发请求。</div></div>
-<div class="w" id="recording-node-request" data-node style="left:126px;top:649px;width:300px;height:94px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="recording-text-request" style="color:#202631;">B 跳过上门扫码<br>点击「知道了，继续服务」<br>App 触发录音判断</div></div>
-<div class="w" id="recording-node-auth" data-node data-flow-note style="left:512px;top:646px;width:368px;height:100px;background:#ffffff;border:var(--flow-border) dashed #505a68"><div class="nt" data-selectable data-flow-anchor="recording-text-auth" style="color:#202631;">按用户 ID 判断录音授权<br>B 合并上门时沿用 A 的扫码用户 ID。<br>该用户的录音授权仍有效时，无需再次授权。</div></div>
-<div class="w" id="recording-node-visitScope" data-node data-flow-note style="left:920px;top:658px;width:376px;height:100px;background:#ffffff;border:var(--flow-border) dashed #505a68"><div class="nt" data-selectable data-flow-anchor="recording-text-visitScope" style="color:#202631;">上门源单和录音归属可以不同<br>即使 A 已完结，B 仍可能匹配到 A。<br>若 A 已停录，B 重新起录的录音归 B。</div></div>
+<div class="w" style="left:8px;top:120px;width:40px;height:228px;background:rgba(242,242,242,0.306)"><div class="band" data-selectable>合并上门</div></div>
+<div class="w" style="left:0;top:354px;width:912px;height:1px"><svg class="s" style="left:0;top:0;width:912px;height:1px" viewBox="0 0 912 1"><line x1="0" y1="0.5" x2="912" y2="0.5" stroke="#b5bdc9" stroke-dasharray="9,4"/></svg></div>
+<div class="w" style="left:8px;top:360px;width:40px;height:108px;background:rgba(242,242,242,0.306)"><div class="band" data-selectable>上传录音</div></div>
+<div class="w" style="left:0;top:474px;width:912px;height:1px"><svg class="s" style="left:0;top:0;width:912px;height:1px" viewBox="0 0 912 1"><line x1="0" y1="0.5" x2="912" y2="0.5" stroke="#b5bdc9" stroke-dasharray="9,4"/></svg></div>
+<div class="w" style="left:8px;top:480px;width:40px;height:348px;background:rgba(242,242,242,0.306)"><div class="band" data-selectable>同步录音</div></div>
+<div class="w" style="left:0;top:834px;width:912px;height:1px"><svg class="s" style="left:0;top:0;width:912px;height:1px" viewBox="0 0 912 1"><line x1="0" y1="0.5" x2="912" y2="0.5" stroke="#b5bdc9" stroke-dasharray="9,4"/></svg></div>
+<div class="w" style="left:462px;top:44px;width:1px;height:836px;background:#b5bdc9"></div>
+<div class="w" style="left:100px;top:44px;width:328px;height:50px;background:#f2f2f2"><div class="ct" data-selectable>工程师 App</div></div>
+<div class="w" style="left:496px;top:44px;width:328px;height:50px;background:#f2f2f2"><div class="ct" data-selectable>工单服务端</div></div>
+<div class="w" style="left:0;top:0;width:912px;height:900px;pointer-events:none"><svg class="s" style="left:0;top:0;width:912px;height:900px" viewBox="0 0 912 900"><path d="M 413 176 L 462 176 L 462 176 L 511 176" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="502,171 502,181 511,176" fill="#505a68"/><path d="M 660 212 L 660 233 L 264 233 L 264 260" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="259,251 269,251 264,260" fill="#505a68"/><path d="M 264 332 L 264 356 L 264 356 L 264 380" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="259,371 269,371 264,380" fill="#505a68"/><path d="M 413 416 L 462 416 L 462 416 L 511 416" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="502,411 502,421 511,416" fill="#505a68"/><path d="M 660 452 L 660 478 L 660 478 L 660 504" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="655,495 665,495 660,504" fill="#e00000"/><path d="M 660 582 L 660 589.5 L 660 589.5 L 660 597" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="655,588 665,588 660,597" fill="#e00000"/><path d="M 660 709 L 660 727 L 557 727 L 557 740" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="552,731 562,731 557,740" fill="#e00000"/><path d="M 660 709 L 660 727 L 763 727 L 763 740" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="758,731 768,731 763,740" fill="#e00000"/></svg></div>
+<div class="w" style="left:660px;top:466px;width:max-content;transform:translateX(-50%);height:24px"><div class="lb" data-selectable data-edge="store:find" style="color:#e00000">保存成功</div></div>
+<div class="w" style="left:608.5px;top:715px;width:max-content;transform:translateX(-50%);height:24px"><div class="lb" data-selectable data-edge="eligible:skip" style="color:#e00000">否</div></div>
+<div class="w" style="left:711.5px;top:715px;width:max-content;transform:translateX(-50%);height:24px"><div class="lb" data-selectable data-edge="eligible:copy" style="color:#e00000">是</div></div>
+<div class="w" id="recording-node-visit" data-node style="left:115px;top:140px;width:298px;height:72px;background:#ffffff;border:var(--flow-border) solid #505a68;border-radius:8px;"><div class="nt" data-selectable data-flow-anchor="recording-text-visit" style="color:#202631;">A 已确认上门<br>工程师依次在 B、C 确认上门</div></div>
+<div class="w" id="recording-node-merge" data-node style="left:511px;top:140px;width:298px;height:72px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="recording-text-merge" style="color:#202631;">按现有规则匹配合并上门工单<br>B、C 与 A 合并上门</div></div>
+<div class="w" id="recording-node-record" data-node style="left:115px;top:260px;width:298px;height:72px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="recording-text-record" style="color:#202631;">B、C 跳过上门扫码<br>App 按原规则录音和切单</div></div>
+<div class="w" id="recording-node-visitApi" data-node data-flow-note style="left:479px;top:244px;width:362px;height:104px;background:#ffffff;border:var(--flow-border) dashed #505a68"><div class="nt" data-selectable data-flow-anchor="recording-text-visitApi" style="color:#202631;">combinedVisit　<slot name="link-visit"></slot><br>传当前工单 ID 和服务订单 ID。<br>未匹配时，该工单按普通流程确认上门。</div></div>
+<div class="w" id="recording-node-send" data-node style="left:115px;top:380px;width:298px;height:72px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="recording-text-send" style="color:#202631;">以 A 的一段录音为例<br>上传文件，提交 A 的录音信息</div></div>
+<div class="w" id="recording-node-store" data-node style="left:511px;top:380px;width:298px;height:72px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="recording-text-store" style="color:#202631;">保存 A 的录音记录<br>向 App 返回保存结果</div></div>
+<div class="w" id="recording-node-uploadApi" data-node data-flow-note style="left:83px;top:487px;width:362px;height:108px;background:#ffffff;border:var(--flow-border) dashed #505a68"><div class="nt" data-selectable data-flow-anchor="recording-text-uploadApi" style="color:#202631;">addServiceRecording　<slot name="link-upload"></slot><br>App 每段只上传一次，传 A 的工单 ID、<br>录音地址、阶段和起止时间等信息。</div></div>
+<div class="w" id="recording-node-find" data-node style="left:500px;top:504px;width:320px;height:78px;background:#ffffff;border:var(--flow-border) solid #e00000;"><div class="nt" data-selectable data-flow-anchor="recording-text-find" style="color:#e00000;">按合并上门规则查找同一工程师<br>本次上门的其他工单，逐单判断</div></div>
+<div class="w" id="recording-node-eligible" data-node style="left:523px;top:597px;width:274px;height:112px"><svg class="s" style="left:0;top:0;width:274px;height:112px" viewBox="0 0 274 112"><polygon points="137,1 273,56 137,111 1,56" fill="#ffffff" stroke="#e00000" stroke-width="1.75"/></svg><div class="nt" data-selectable data-flow-anchor="recording-text-eligible" style="color:#e00000;top:-2px;">这张工单已上门，<br>且未完成、未取消？</div></div>
+<div class="w" id="recording-node-skip" data-node style="left:468px;top:740px;width:178px;height:74px;background:#ffffff;border:var(--flow-border) solid #e00000;"><div class="nt" data-selectable data-flow-anchor="recording-text-skip" style="color:#e00000;">本段不同步给该单<br>保留已有录音</div></div>
+<div class="w" id="recording-node-copy" data-node style="left:674px;top:740px;width:178px;height:74px;background:#ffffff;border:var(--flow-border) solid #e00000;"><div class="nt" data-selectable data-flow-anchor="recording-text-copy" style="color:#e00000;">在该单的同一阶段<br>增加一条录音记录</div></div>
+<div class="w" id="recording-node-return" data-node data-flow-note style="left:83px;top:623px;width:362px;height:100px;background:#ffffff;border:var(--flow-border) dashed #e00000"><div class="nt" data-selectable data-flow-anchor="recording-text-return" style="color:#e00000;">服务端异步处理，App 无需等待<br>App 不用再为 B、C 分别上传录音。<br>A 的录音未保存成功时，不触发同步。</div></div>
+</div></template>
+<span class="plan-note lane-action" slot="link-visit"><button type="button" class="doc-link" data-doc="visit" aria-haspopup="dialog" aria-controls="doc-visit">查看接口文档<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6m0-6-8 8m-1-7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></button></span>
+<span class="plan-note lane-action" slot="link-upload"><button type="button" class="doc-link" data-doc="upload" aria-haspopup="dialog" aria-controls="doc-upload">查看接口文档<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6m0-6-8 8m-1-7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></button></span>
 </div>
-</template>
-<span class="plan-note lane-action" slot="link-visit"><button type="button" class="doc-link" data-doc="visit" aria-haspopup="dialog" aria-controls="doc-visit">查看接口文档<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6m0-6-8 8m-1-7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></button></span><span class="plan-note lane-action" slot="link-save"><button type="button" class="doc-link" data-doc="save" aria-haspopup="dialog" aria-controls="doc-save">查看接口文档<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6m0-6-8 8m-1-7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></button></span>
-</div>
-<aside class="rule-box" id="visit-relations" aria-labelledby="visit-relations-title" data-for="recording-node-save">
-<b id="visit-relations-title" data-selectable>工单原单关系表</b>　<code data-selectable>serv_work_original_relation</code>
-<div class="relation-definition" data-selectable>已有「取消重复原单」「过保下单原单」两类。<br><span class="changed-text">拟新增「合并上门」类型，原工单为上门源单。</span></div>
-<div class="relation-example" data-selectable><b>B 匹配到 A</b> 时，服务端直接取 A 的 <code>servWorkId</code>，<br>填入 B 这条记录的 <code>originalServWorkId</code>。</div>
-<div class="relation-example" data-selectable><b>C 匹配到 B</b> 时，服务端先查到 B 的上门源单 A，<br>再将 A 的工单 ID 填入 C 的原工单 ID。</div>
-<table id="visit-relation-table" class="rule-table" aria-label="合并上门后拟保存的两条工单关系" data-selectable>
-<thead><tr><th scope="col">工单 ID</th><th scope="col">原工单 ID</th><th scope="col">关系类型</th></tr></thead>
+<aside class="rule-box" id="sync-example" aria-labelledby="example-title" data-selectable>
+<b id="example-title">A、B、C 各自能听到哪些录音？</b>
+<div style="margin-top:8px">每行是一段录音，上传的工单可以不同。</div>
+<table class="rule-table" aria-label="每段录音的上传工单与接收工单">
+<colgroup><col style="width:34%"><col><col><col></colgroup>
+<thead><tr><th scope="col">工单状态</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th></tr></thead>
 <tbody>
-<tr><td>B</td><td>A</td><td class="changed-text">合并上门</td></tr>
-<tr><td>C</td><td>A</td><td class="changed-text">合并上门</td></tr>
+<tr><td>A、B 服务中<br>C 仅领单</td><td>上传</td><td class="changed-text">同步</td><td>不同步</td></tr>
+<tr><td>三单服务中</td><td>上传</td><td class="changed-text">同步</td><td class="changed-text">同步</td></tr>
+<tr><td>A 已完成<br>B、C 服务中</td><td>不同步</td><td>上传</td><td class="changed-text">同步</td></tr>
+<tr><td>B 随后取消<br>仅 C 服务中</td><td>不同步</td><td>不同步</td><td>上传</td></tr>
 </tbody>
 </table>
-<div class="relation-use" data-selectable><b>判断续录</b><span>A 完结时，按 A 反查 B、C。<br>只要还有一张可录，就继续录音。</span></div>
-<div class="relation-use" data-selectable><b>计算完整性</b><span>若录音归 A，B 通过关联找到录音，<br>只计与 B 应录时段重叠的有效时长。</span></div>
+<div class="changed-text">三个阶段都按此规则同步。各单共用同一份录音文件，阶段和起止时间保持不变。</div>
+<div class="example-block"><b>各工单按原规则计算录音完整性</b>第一阶段从本阶段首段录音的开始时间起算。</div>
+<div class="example-block"><b>中断记录按原规则处理</b>工程师主动结束 App 进程时，中断记录不随录音同步到其他工单。</div>
 </aside>
 </div>
-<script type="application/json" id="recording-swimlane-spec">{"title":"","layout":"swimlane","comments":false,"colWidth":392,"rowHeight":128,"columns":["工程师 App","工单服务端"],"stages":[{"name":"首次上门","rows":2},{"name":"合并上门","rows":3}],"nodes":[{"id":"visitA","col":0,"row":0,"text":"在工单 A 确认上门\n用户扫码授权录音","w":272,"h":80,"type":"box"},{"id":"verifyA","col":1,"row":0,"text":"核实 A 的服务状态和用户录音授权\n返回录音配置","w":302,"h":80,"type":"box"},{"id":"startA","col":0,"row":1,"text":"A 可录时起录，录音归 A\n否则等待，条件变化后重判","w":300,"h":72,"type":"box"},{"id":"startRule","col":1,"row":1,"text":"扫码授权后起录\n设备须可用。仅扫码授权起录免测距。\n录音按配置时长分段上传。","w":364,"h":98,"type":"note","dy":0},{"id":"visitB","col":0,"row":2,"text":"在工单 B 点击「确认上门」","w":272,"h":70,"type":"box"},{"id":"merge","col":1,"row":2,"text":"B 匹配到当天已上门的 A\n合并上门成功","w":290,"h":78,"type":"box"},{"id":"mergeApi","col":0,"row":3,"text":"合并上门　combinedVisit\n传 B 的工单 ID 和服务订单 ID。\n未匹配时，B 按普通流程确认上门。","w":364,"h":114,"type":"note","doc":"visit","dy":-10},{"id":"save","col":1,"row":3,"text":"保存合并上门关系\n将 B 关联到上门源单 A","w":288,"h":72,"type":"box","color":"red"},{"id":"saveInfo","col":1,"row":3,"text":"保存合并关系\n工单服务端复用工单原单关系表，\n拟增「合并上门」类型，App 无需另发请求。","w":376,"h":114,"type":"note","doc":"save","dx":412,"dy":16},{"id":"request","col":0,"row":4,"text":"B 跳过上门扫码\n点击「知道了，继续服务」\nApp 触发录音判断","w":300,"h":94,"type":"box","dy":0},{"id":"auth","type":"note","col":1,"row":4,"w":368,"h":100,"dy":0,"text":"按用户 ID 判断录音授权\nB 合并上门时沿用 A 的扫码用户 ID。\n该用户的录音授权仍有效时，无需再次授权。"},{"id":"visitScope","type":"note","col":1,"row":4,"dx":412,"dy":12,"w":376,"h":100,"text":"上门源单和录音归属可以不同\n即使 A 已完结，B 仍可能匹配到 A。\n若 A 已停录，B 重新起录的录音归 B。"}],"edges":[{"from":"visitA","to":"verifyA","exit":"right","enter":"left"},{"from":"verifyA","to":"startA","exit":"bottom","enter":"top","via":250},{"from":"startA","to":"visitB","exit":"bottom","enter":"top"},{"from":"visitB","to":"merge","exit":"right","enter":"left"},{"from":"merge","to":"save","exit":"bottom","enter":"top","color":"red"},{"from":"save","to":"request","exit":"bottom","enter":"top","color":"red","via":634}]}</script>
-<script type="application/json" id="relation-lookup-spec">{"layout":"flow","comments":false,"width":576,"height":200,"nodes":[{"id":"member","type":"box","text":"合并单 B 或 C","w":164,"h":42,"x":88,"y":29},{"id":"source","type":"box","text":"上门源单 A","w":164,"h":42,"x":454,"y":29},{"id":"members","type":"box","text":"合并单 B 和 C","w":164,"h":42,"x":88,"y":84,"color":"red"},{"id":"root","type":"box","text":"上门源单 A","w":164,"h":42,"x":454,"y":84,"color":"red"}],"edges":[{"from":"member","to":"source","exit":"right","enter":"left","label":"正查"},{"from":"root","to":"members","exit":"left","enter":"right","label":"反查（拟增）","color":"red"}]}</script>
+<script type="application/json" id="recording-swimlane-spec">{"title":"","layout":"swimlane","comments":false,"colWidth":368,"rowHeight":120,"columns":["工程师 App","工单服务端"],"stages":[{"name":"合并上门","rows":2},{"name":"上传录音","rows":1},{"name":"同步录音","rows":3}],"nodes":[{"id":"visit","col":0,"row":0,"text":"A 已确认上门\n工程师依次在 B、C 确认上门","w":298,"h":72,"type":"start","dy":-4},{"id":"merge","col":1,"row":0,"text":"按现有规则匹配合并上门工单\nB、C 与 A 合并上门","w":298,"h":72,"type":"box","dy":-4},{"id":"record","col":0,"row":1,"text":"B、C 跳过上门扫码\nApp 按原规则录音和切单","w":298,"h":72,"type":"box","dy":-4},{"id":"visitApi","col":1,"row":1,"text":"combinedVisit\n传当前工单 ID 和服务订单 ID。\n未匹配时，该工单按普通流程确认上门。","w":362,"h":104,"type":"note","dy":-4,"doc":"visit"},{"id":"send","col":0,"row":2,"text":"以 A 的一段录音为例\n上传文件，提交 A 的录音信息","w":298,"h":72,"type":"box","dy":-4},{"id":"store","col":1,"row":2,"text":"保存 A 的录音记录\n向 App 返回保存结果","w":298,"h":72,"type":"box","dy":-4},{"id":"uploadApi","col":0,"row":3,"text":"addServiceRecording\nApp 每段只上传一次，传 A 的工单 ID、\n录音地址、阶段和起止时间等信息。","w":362,"h":108,"type":"note","dy":1,"doc":"upload"},{"id":"find","col":1,"row":3,"text":"按合并上门规则查找同一工程师\n本次上门的其他工单，逐单判断","w":320,"h":78,"type":"box","color":"red","dy":3},{"id":"eligible","col":1,"row":4,"text":"这张工单已上门，\n且未完成、未取消？","w":274,"h":112,"type":"decision","color":"red","dy":-7},{"id":"skip","col":1,"row":5,"text":"本段不同步给该单\n保留已有录音","w":178,"h":74,"type":"box","color":"red","dx":-103,"dy":-3},{"id":"copy","col":1,"row":5,"text":"在该单的同一阶段\n增加一条录音记录","w":178,"h":74,"type":"box","color":"red","dx":103,"dy":-3},{"id":"return","col":0,"row":4,"text":"服务端异步处理，App 无需等待\nApp 不用再为 B、C 分别上传录音。\nA 的录音未保存成功时，不触发同步。","w":362,"h":100,"type":"note","dy":13,"color":"red"}],"edges":[{"from":"visit","to":"merge","exit":"right","enter":"left"},{"from":"merge","to":"record","exit":"bottom","enter":"top","via":233},{"from":"record","to":"send","exit":"bottom","enter":"top"},{"from":"send","to":"store","exit":"right","enter":"left"},{"from":"store","to":"find","exit":"bottom","enter":"top","color":"red","label":"保存成功"},{"from":"find","to":"eligible","exit":"bottom","enter":"top","color":"red"},{"from":"eligible","to":"skip","exit":"bottom","enter":"top","label":"否","color":"red","via":727},{"from":"eligible","to":"copy","exit":"bottom","enter":"top","label":"是","color":"red","via":727}]}</script>
 <script>
 (() => {
 const host=document.getElementById('recording-flow');
@@ -400,250 +392,31 @@ if(!host.shadowRoot && fragment) host.attachShadow({mode:'open'}).append(fragmen
 })();
 </script>
 </section>
-<section class="section" id="recording-decision" data-section="recording-decision">
-<h2><span>02</span>　什么时候起录、续录或停录？</h2>
-<p class="plan-note" data-selectable><b>现有逻辑</b>　B 合并后，App 会判断是否起录或切单。进入 A 的完成页会停止归 A 的录音。<br><b class="changed-text">本次调整</b>　任一工单完结时，服务端检查同次上门的其他工单。只有全部工单都不可录，App 才结束当前录音。</p>
-<div class="canvas-row" id="decision-with-interfaces" style="width:max-content;gap:124px;padding-right:48px">
-<div class="diagram" id="decision-flow" data-diagram="recording-decision" data-spec="recording-decision-spec" role="group" aria-label="任一工单变化后，先判断是否还有可录工单，再按录音状态处理">
-<template shadowrootmode="open">
-<style id="rule-axureplan-flow-style">
-#decision-tree{--flow-border:2px;position:relative;width:1316px;height:1634px;background:transparent;color:#202631;font-family:var(--plan-sans,"Montserrat","Plan PingFang SC",ui-sans-serif,-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif);-webkit-font-smoothing:antialiased}
-@media(min-resolution:2dppx){#decision-tree{--flow-border:1.5px}}
-#decision-tree .w,#decision-tree .nt{box-sizing:border-box}
-#decision-tree .w{position:absolute;overflow:visible}
-#decision-tree .s{position:absolute;pointer-events:none}
-#decision-tree :is(.tt,.ct,.nt,.lb,.band){cursor:text;user-select:text;-webkit-user-select:text}
-#decision-tree :is(.ct,.band,.nt){display:flex;align-items:center;justify-content:center;width:100%;height:100%;text-align:center}
-#decision-tree .ct{font-size:17px;font-weight:600;line-height:1.35}
-#decision-tree .tt{font-size:20px;font-weight:600;line-height:1.3}
-#decision-tree .band{writing-mode:vertical-rl;letter-spacing:10px;font-size:17px;font-weight:600;line-height:1.35}
-#decision-tree .nt{position:relative;z-index:1;overflow-wrap:anywhere;font-size:16px;font-weight:500;line-height:1.4}
-#decision-tree .s+.nt{font-size:15px;font-weight:600;line-height:1.3}
-#decision-tree [data-flow-note] .nt{display:block;align-content:center;text-align:left;padding:8px 12px;font-size:15px;line-height:1.48;text-wrap:pretty}
-#decision-tree [data-flow-note] .nt::first-line{font-weight:600}
-#decision-tree .lb{display:inline-block;vertical-align:top;background:var(--canvas-bg,#fff);padding:0 6px;font-size:15px;font-weight:600;line-height:24px;text-align:center;white-space:nowrap}
-</style>
-<div id="decision-tree">
-<div class="w" style="left:0;top:0;width:1316px;height:1634px;pointer-events:none"><svg class="s" style="left:0;top:0;width:1316px;height:1634px" viewBox="0 0 1316 1634"><path d="M 192 86 L 192 157 L 469 157" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="460,152 460,162 469,157" fill="#e00000"/><path d="M 638 86 L 638 103.5 L 638 103.5 L 638 121" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="633,112 643,112 638,121" fill="#e00000"/><path d="M 1084 86 L 1084 157 L 807 157" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="816,152 816,162 807,157" fill="#e00000"/><path d="M 638 193 L 638 235 L 638 235 L 638 277" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="633,268 643,268 638,277" fill="#e00000"/><path d="M 475 350 L 411.5 350 L 411.5 350 L 348 350" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="357,345 357,355 348,350" fill="#e00000"/><path d="M 638 423 L 638 447 L 638 447 L 638 471" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="633,462 643,462 638,471" fill="#e00000"/><path d="M 638 545 L 638 566 L 638 566 L 638 587" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="633,578 643,578 638,587" fill="#e00000"/><path d="M 638 661 L 638 685.5 L 638 685.5 L 638 710" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="633,701 643,701 638,710" fill="#e00000"/><path d="M 496 778 L 422 778 L 422 778 L 348 778" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="357,773 357,783 348,778" fill="#e00000"/><path d="M 638 846 L 638 873.5 L 638 873.5 L 638 901" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="633,892 643,892 638,901" fill="#e00000"/><path d="M 502 968 L 192 968 L 192 1097" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="187,1088 197,1088 192,1097" fill="#505a68"/><path d="M 638 1035 L 638 1066 L 638 1066 L 638 1097" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="633,1088 643,1088 638,1097" fill="#e00000"/><path d="M 774 968 L 1084 968 L 1084 1097" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="1079,1088 1089,1088 1084,1097" fill="#e00000"/><path d="M 192 1183 L 192 1202.5 L 192 1202.5 L 192 1222" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="187,1213 197,1213 192,1222" fill="#505a68"/><path d="M 638 1183 L 638 1202.5 L 638 1202.5 L 638 1222" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="633,1213 643,1213 638,1222" fill="#e00000"/><path d="M 1084 1183 L 1084 1202.5 L 1084 1202.5 L 1084 1222" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="1079,1213 1089,1213 1084,1222" fill="#e00000"/><path d="M 192 1298 L 192 1320.5 L 192 1320.5 L 192 1343" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="187,1334 197,1334 192,1343" fill="#505a68"/><path d="M 1084 1298 L 1084 1320.5 L 1084 1320.5 L 1084 1343" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="1079,1334 1089,1334 1084,1343" fill="#505a68"/><path d="M 319 1406 L 363 1406 L 363 1406 L 407 1406" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="398,1401 398,1411 407,1406" fill="#505a68"/><path d="M 957 1406 L 913 1406 L 913 1406 L 869 1406" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="878,1401 878,1411 869,1406" fill="#505a68"/><path d="M 192 1469 L 192 1493.5 L 192 1493.5 L 192 1518" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="187,1509 197,1509 192,1518" fill="#505a68"/><path d="M 1084 1469 L 1084 1493.5 L 1084 1493.5 L 1084 1518" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="1079,1509 1089,1509 1084,1518" fill="#505a68"/></svg></div>
-<div class="w" style="left:411.5px;top:338px;width:max-content;transform:translateX(-50%);height:24px"><div class="lb" data-selectable data-edge="hasOthers:single" style="color:#e00000">否</div></div>
-<div class="w" style="left:638px;top:435px;width:max-content;transform:translateX(-50%);height:24px"><div class="lb" data-selectable data-edge="hasOthers:group" style="color:#e00000">是</div></div>
-<div class="w" style="left:422px;top:766px;width:max-content;transform:translateX(-50%);height:24px"><div class="lb" data-selectable data-edge="can:stop" style="color:#e00000">否</div></div>
-<div class="w" style="left:638px;top:861.5px;width:max-content;transform:translateX(-50%);height:24px"><div class="lb" data-selectable data-edge="can:session" style="color:#e00000">是</div></div>
-<div class="w" style="left:347px;top:956px;width:max-content;transform:translateX(-50%);height:24px"><div class="lb" data-selectable data-edge="session:restartExample" style="color:#202631">未起录或已停录</div></div>
-<div class="w" style="left:638px;top:1054px;width:max-content;transform:translateX(-50%);height:24px"><div class="lb" data-selectable data-edge="session:keepExample" style="color:#e00000">当前段仍在录音</div></div>
-<div class="w" style="left:929px;top:956px;width:max-content;transform:translateX(-50%);height:24px"><div class="lb" data-selectable data-edge="session:resumeExample" style="color:#e00000">当前段已录满或录音中断</div></div>
-<div class="w" style="left:363px;top:1394px;width:max-content;transform:translateX(-50%);height:24px"><div class="lb" data-selectable data-edge="firstGate:waitStart" style="color:#202631">否</div></div>
-<div class="w" style="left:913px;top:1394px;width:max-content;transform:translateX(-50%);height:24px"><div class="lb" data-selectable data-edge="nextGate:blocked" style="color:#202631">否</div></div>
-<div class="w" style="left:192px;top:1481.5px;width:max-content;transform:translateX(-50%);height:24px"><div class="lb" data-selectable data-edge="firstGate:begin" style="color:#202631">是</div></div>
-<div class="w" style="left:1084px;top:1481.5px;width:max-content;transform:translateX(-50%);height:24px"><div class="lb" data-selectable data-edge="nextGate:resume" style="color:#202631">是</div></div>
-<div class="w" id="rule-node-join" data-node style="left:11px;top:10px;width:362px;height:76px;background:#ffffff;border:var(--flow-border) solid #505a68;border-radius:8px;"><div class="nt" data-selectable data-flow-anchor="rule-text-join" style="color:#202631;">B 合并上门后点击「知道了，继续服务」<br>或工程师进入另一张工单</div></div>
-<div class="w" id="rule-node-change" data-node style="left:457px;top:10px;width:362px;height:76px;background:#ffffff;border:var(--flow-border) solid #505a68;border-radius:8px;"><div class="nt" data-selectable data-flow-anchor="rule-text-change" style="color:#202631;">当前工单完结、取消生效、转待二次上门<br>或服务阶段发生变化</div></div>
-<div class="w" id="rule-node-segment" data-node style="left:903px;top:10px;width:362px;height:76px;background:#ffffff;border:var(--flow-border) solid #505a68;border-radius:8px;"><div class="nt" data-selectable data-flow-anchor="rule-text-segment" style="color:#202631;">录音达到分段时长<br>或录音中断后尝试恢复</div></div>
-<div class="w" id="rule-node-ask" data-node style="left:469px;top:121px;width:338px;height:72px;background:#ffffff;border:var(--flow-border) solid #e00000;"><div class="nt" data-selectable data-flow-anchor="rule-text-ask" style="color:#e00000;">App 只发一次请求<br>请工单服务端判断本次上门能否录音</div></div>
-<div class="w" id="rule-node-hasOthers" data-node style="left:475px;top:277px;width:326px;height:146px"><svg class="s" style="left:0;top:0;width:326px;height:146px" viewBox="0 0 326 146"><polygon points="163,1 325,73 163,145 1,73" fill="#ffffff" stroke="#e00000" stroke-width="1.75"/></svg><div class="nt" data-selectable data-flow-anchor="rule-text-hasOthers" style="color:#e00000;top:7px;">是否存在同次上门的<br>其他工单？</div></div>
-<div class="w" id="rule-node-single" data-node style="left:36px;top:311px;width:312px;height:78px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="rule-text-single" style="color:#202631;">只检查当前工单<br>按原规则判断起录、续录或停录</div></div>
-<div class="w" id="rule-node-group" data-node style="left:469px;top:471px;width:338px;height:74px;background:#ffffff;border:var(--flow-border) solid #e00000;"><div class="nt" data-selectable data-flow-anchor="rule-text-group" style="color:#e00000;">按合并关系查出上门源单和合并单<br>只保留同一工程师本次上门的工单</div></div>
-<div class="w" id="rule-node-check" data-node style="left:469px;top:587px;width:338px;height:74px;background:#ffffff;border:var(--flow-border) solid #e00000;"><div class="nt" data-selectable data-flow-anchor="rule-text-check" style="color:#e00000;">逐单检查录音资格，汇总后返回<br>hasRecordableWork</div></div>
-<div class="w" id="rule-node-params" data-node data-flow-note style="left:892px;top:183px;width:384px;height:202px;background:#ffffff;border:var(--flow-border) dashed #e00000"><div class="nt" data-selectable data-flow-anchor="rule-text-params" style="color:#e00000;">录音资格查询（新增判断）　<slot name="link-btn"></slot><br><span style="color:#202631">App 传当前工单 ID。</span><br>跨单时加传录音归属工单 ID。<br>例如 A 正在录音，进入 B 时传 B 和 A。<br>续段或中断恢复时，传录音归属工单 ID。<br>服务端逐单检查同次上门的工单。<br>至少一张可录返回「是」，否则返回「否」。</div></div>
-<div class="w" id="rule-node-scope" data-node data-flow-note style="left:0px;top:189px;width:384px;height:100px;background:#ffffff;border:var(--flow-border) dashed #e00000"><div class="nt" data-selectable data-flow-anchor="rule-text-scope" style="color:#e00000;">同次上门有 A、B、C 三单时<br>任一单状态或服务阶段变化，<br>或用户录音授权变化，都要重新判断。</div></div>
-<div class="w" id="rule-node-list" data-node data-flow-note style="left:892px;top:401px;width:384px;height:134px;background:#ffffff;border:var(--flow-border) dashed #e00000"><div class="nt" data-selectable data-flow-anchor="rule-text-list" style="color:#e00000;">查询合并关系　<slot name="link-list"></slot><br>A 完结，按 A 反查 B、C。<br>B 完结，先由 B 找 A，再查 A、C。<br>工单去重，未合并时只查本单。</div></div>
-<div class="w" id="rule-node-cross" data-node data-flow-note style="left:0px;top:458px;width:384px;height:100px;background:#ffffff;border:var(--flow-border) dashed #e00000"><div class="nt" data-selectable data-flow-anchor="rule-text-cross" style="color:#e00000;">跨单时判断是否同次上门（sameVisit）<br>同次上门，逐单检查录音资格。<br><span style="color:#202631">不同次上门，按原规则切单。</span></div></div>
-<div class="w" id="rule-node-rules" data-node data-flow-note style="left:892px;top:569px;width:384px;height:182px;background:#ffffff;border:var(--flow-border) dashed #505a68"><div class="nt" data-selectable data-flow-anchor="rule-text-rules" style="color:#202631;">同一张工单须同时满足四项　<slot name="link-check"></slot><br>已上门未完结　61 ≤ status &lt; 71<br>服务中　resultStatus = 10<br>非待二次上门　btnId ≠ 53<br>用户录音授权有效　recordingAuth = true<br>仅申请取消时，仍按当前状态判断。</div></div>
-<div class="w" id="rule-node-can" data-node style="left:496px;top:710px;width:284px;height:136px"><svg class="s" style="left:0;top:0;width:284px;height:136px" viewBox="0 0 284 136"><polygon points="142,1 283,68 142,135 1,68" fill="#ffffff" stroke="#e00000" stroke-width="1.75"/></svg><div class="nt" data-selectable data-flow-anchor="rule-text-can" style="color:#e00000;top:-2px;">同次上门至少有<br>一张工单可录吗？</div></div>
-<div class="w" id="rule-node-stop" data-node style="left:36px;top:739px;width:312px;height:78px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="rule-text-stop" style="color:#202631;">结束当前录音，上传末段<br>尚未起录则不启动录音</div></div>
-<div class="w" id="rule-node-session" data-node style="left:502px;top:901px;width:272px;height:134px"><svg class="s" style="left:0;top:0;width:272px;height:134px" viewBox="0 0 272 134"><polygon points="136,1 271,67 136,133 1,67" fill="#ffffff" stroke="#505a68" stroke-width="1.75"/></svg><div class="nt" data-selectable data-flow-anchor="rule-text-session" style="color:#202631;top:-1px;">App 当前录音<br>处于哪种状态？</div></div>
-<div class="w" id="rule-node-restartExample" data-node style="left:10px;top:1097px;width:364px;height:86px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="rule-text-restartExample" style="color:#202631;">上午 A 完结并停录<br>下午 B 合并上门，B 可录</div></div>
-<div class="w" id="rule-node-keepExample" data-node style="left:456px;top:1097px;width:364px;height:86px;background:#ffffff;border:var(--flow-border) solid #e00000;"><div class="nt" data-selectable data-flow-anchor="rule-text-keepExample" style="color:#e00000;">A 正在录音时，B 合并上门<br>或 A 先完结，B 仍可录</div></div>
-<div class="w" id="rule-node-resumeExample" data-node style="left:902px;top:1097px;width:364px;height:86px;background:#ffffff;border:var(--flow-border) solid #e00000;"><div class="nt" data-selectable data-flow-anchor="rule-text-resumeExample" style="color:#e00000;">录音由 A 发起，A 完结后 B 仍可录<br>录满一段（如 30 分钟）或中断后尝试恢复</div></div>
-<div class="w" id="rule-node-start" data-node style="left:29px;top:1222px;width:326px;height:76px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="rule-text-start" style="color:#202631;">重新起录前<br>用 B 的上门点测距</div></div>
-<div class="w" id="rule-node-keep" data-node style="left:475px;top:1222px;width:326px;height:76px;background:#ffffff;border:var(--flow-border) solid #e00000;"><div class="nt" data-selectable data-flow-anchor="rule-text-keep" style="color:#e00000;">继续当前录音，不切单<br>录音仍归 A</div></div>
-<div class="w" id="rule-node-continue" data-node style="left:921px;top:1222px;width:326px;height:76px;background:#ffffff;border:var(--flow-border) solid #e00000;"><div class="nt" data-selectable data-flow-anchor="rule-text-continue" style="color:#e00000;">续段或恢复前<br>仍用 A 的上门点测距</div></div>
-<div class="w" id="rule-node-firstGate" data-node style="left:65px;top:1343px;width:254px;height:126px"><svg class="s" style="left:0;top:0;width:254px;height:126px" viewBox="0 0 254 126"><polygon points="127,1 253,63 127,125 1,63" fill="#ffffff" stroke="#505a68" stroke-width="1.75"/></svg><div class="nt" data-selectable data-flow-anchor="rule-text-firstGate" style="color:#202631;">设备正常且<br>距离达标？</div></div>
-<div class="w" id="rule-node-nextGate" data-node style="left:957px;top:1343px;width:254px;height:126px"><svg class="s" style="left:0;top:0;width:254px;height:126px" viewBox="0 0 254 126"><polygon points="127,1 253,63 127,125 1,63" fill="#ffffff" stroke="#505a68" stroke-width="1.75"/></svg><div class="nt" data-selectable data-flow-anchor="rule-text-nextGate" style="color:#202631;">设备正常且<br>距离达标？</div></div>
-<div class="w" id="rule-node-waitStart" data-node style="left:407px;top:1360px;width:218px;height:92px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="rule-text-waitStart" style="color:#202631;">B 暂不起录<br>条件恢复后重新判断</div></div>
-<div class="w" id="rule-node-blocked" data-node style="left:651px;top:1360px;width:218px;height:92px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="rule-text-blocked" style="color:#202631;">续段失败则中断录音<br>恢复失败则保持中断<br>条件恢复后重新判断</div></div>
-<div class="w" id="rule-node-begin" data-node style="left:29px;top:1518px;width:326px;height:76px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="rule-text-begin" style="color:#202631;">B 重新起录，录音归 B<br>中间的空档不补录</div></div>
-<div class="w" id="rule-node-resume" data-node style="left:921px;top:1518px;width:326px;height:76px;background:#ffffff;border:var(--flow-border) solid #505a68;"><div class="nt" data-selectable data-flow-anchor="rule-text-resume" style="color:#202631;">开始下一段或恢复录音<br>录音仍归 A</div></div>
-</div>
-</template>
-<span class="plan-note lane-action" slot="link-btn"><button type="button" class="doc-link" data-doc="btn" aria-haspopup="dialog" aria-controls="doc-btn">查看接口文档<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6m0-6-8 8m-1-7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></button></span><span class="plan-note lane-action" slot="link-list"><button type="button" class="doc-link" data-doc="list" aria-haspopup="dialog" aria-controls="doc-list">查看接口文档<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6m0-6-8 8m-1-7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></button></span><span class="plan-note lane-action" slot="link-check"><button type="button" class="doc-link" data-doc="check" aria-haspopup="dialog" aria-controls="doc-check">查看接口文档<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6m0-6-8 8m-1-7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></button></span>
-</div>
-<aside class="rule-box" id="recording-interfaces" data-selectable aria-labelledby="recording-interfaces-title" style="width:446px;margin-top:121px">
-<div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><b id="recording-interfaces-title" class="changed-text">录音资格查询接口（拟新增）</b><span class="plan-note"><button type="button" class="doc-link" data-doc="btn" aria-haspopup="dialog" aria-controls="doc-btn">查看接口文档<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6m0-6-8 8m-1-7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></button></span></div>
-<table class="rule-table" aria-label="App 请求参数" style="width:100%;margin-top:14px">
-<colgroup><col style="width:182px"><col></colgroup>
-<thead><tr><th scope="col">App 传参</th><th scope="col">传哪张工单的 ID</th></tr></thead>
-<tbody>
-<tr><td><code>servWorkId</code></td><td>传当前工单 ID。<br><span class="changed-text">续段或中断恢复时，<br>改传录音归属工单 ID。</span></td></tr>
-<tr class="changed-text"><td><code>recordingServWorkId</code></td><td>录音归属工单 ID，<br>仅跨单时加传。</td></tr>
-</tbody>
-</table>
-<table class="rule-table" aria-label="工单服务端返回结果" style="width:100%;margin-top:18px">
-<colgroup><col style="width:182px"><col></colgroup>
-<thead><tr><th scope="col">服务端返回</th><th scope="col">含义</th></tr></thead>
-<tbody>
-<tr class="changed-text"><td><code>sameVisit</code></td><td>仅跨单时返回<br><code>true</code>　两单同次上门<br><code>false</code>　两单不同次上门</td></tr>
-<tr class="changed-text"><td><code>hasRecordableWork</code></td><td><code>true</code>　同次上门至少一单可录<br><code>false</code>　同次上门全部不可录</td></tr>
-<tr><td colspan="2"><b>有可录工单时，起录、续段或恢复所需的参数</b></td></tr>
-<tr><td><code>lat</code>、<code>lng</code></td><td>起录工单的上门纬度、经度</td></tr>
-<tr><td><code>homeDistanceMeters</code></td><td>允许录音的距离阈值（米）</td></tr>
-<tr><td><code>segmentSeconds</code></td><td>录音分段时长（秒）</td></tr>
-</tbody>
-</table>
-</aside>
-</div>
-<script type="application/json" id="recording-decision-spec">{"title":"","layout":"flow","comments":false,"width":1280,"nodes":[{"id":"join","x":192,"y":48,"w":362,"h":76,"type":"start","text":"B 合并上门后点击「知道了，继续服务」\n或工程师进入另一张工单"},{"id":"change","x":638,"y":48,"w":362,"h":76,"type":"start","text":"当前工单完结、取消生效、转待二次上门\n或服务阶段发生变化"},{"id":"segment","x":1084,"y":48,"w":362,"h":76,"type":"start","text":"录音达到分段时长\n或录音中断后尝试恢复"},{"id":"ask","x":638,"y":157,"w":338,"h":72,"type":"box","text":"App 只发一次请求\n请工单服务端判断本次上门能否录音","color":"red"},{"id":"hasOthers","x":638,"y":350,"w":326,"h":146,"type":"decision","text":"是否存在同次上门的\n其他工单？","color":"red"},{"id":"single","x":192,"y":350,"w":312,"h":78,"type":"box","text":"只检查当前工单\n按原规则判断起录、续录或停录"},{"id":"group","x":638,"y":508,"w":338,"h":74,"type":"box","text":"按合并关系查出上门源单和合并单\n只保留同一工程师本次上门的工单","color":"red"},{"id":"check","x":638,"y":624,"w":338,"h":74,"type":"box","text":"逐单检查录音资格，汇总后返回\nhasRecordableWork","color":"red"},{"id":"params","x":1084,"y":284,"w":384,"h":202,"type":"note","text":"录音资格查询（新增判断）\nApp 传当前工单 ID。\n跨单时加传录音归属工单 ID。\n例如 A 正在录音，进入 B 时传 B 和 A。\n续段或中断恢复时，传录音归属工单 ID。\n服务端逐单检查同次上门的工单。\n至少一张可录返回「是」，否则返回「否」。","doc":"btn","color":"red","existingLines":[1]},{"id":"scope","type":"note","x":192,"y":239,"w":384,"h":100,"color":"red","text":"同次上门有 A、B、C 三单时\n任一单状态或服务阶段变化，\n或用户录音授权变化，都要重新判断。"},{"id":"list","x":1084,"y":468,"w":384,"h":134,"type":"note","text":"查询合并关系\nA 完结，按 A 反查 B、C。\nB 完结，先由 B 找 A，再查 A、C。\n工单去重，未合并时只查本单。","doc":"list","color":"red"},{"id":"cross","x":192,"y":508,"w":384,"h":100,"type":"note","text":"跨单时判断是否同次上门（sameVisit）\n同次上门，逐单检查录音资格。\n不同次上门，按原规则切单。","color":"red","existingLines":[2]},{"id":"rules","x":1084,"y":660,"w":384,"h":182,"type":"note","text":"同一张工单须同时满足四项\n已上门未完结　61 ≤ status \u003c 71\n服务中　resultStatus = 10\n非待二次上门　btnId ≠ 53\n用户录音授权有效　recordingAuth = true\n仅申请取消时，仍按当前状态判断。","doc":"check"},{"id":"can","x":638,"y":778,"w":284,"h":136,"type":"decision","text":"同次上门至少有\n一张工单可录吗？","color":"red"},{"id":"stop","x":192,"y":778,"w":312,"h":78,"type":"box","text":"结束当前录音，上传末段\n尚未起录则不启动录音"},{"id":"session","x":638,"y":968,"w":272,"h":134,"type":"decision","text":"App 当前录音\n处于哪种状态？"},{"id":"restartExample","x":192,"y":1140,"w":364,"h":86,"type":"box","text":"上午 A 完结并停录\n下午 B 合并上门，B 可录"},{"id":"keepExample","x":638,"y":1140,"w":364,"h":86,"type":"box","text":"A 正在录音时，B 合并上门\n或 A 先完结，B 仍可录","color":"red"},{"id":"resumeExample","x":1084,"y":1140,"w":364,"h":86,"type":"box","text":"录音由 A 发起，A 完结后 B 仍可录\n录满一段（如 30 分钟）或中断后尝试恢复","color":"red"},{"id":"start","x":192,"y":1260,"w":326,"h":76,"type":"box","text":"重新起录前\n用 B 的上门点测距"},{"id":"keep","x":638,"y":1260,"w":326,"h":76,"type":"box","text":"继续当前录音，不切单\n录音仍归 A","color":"red"},{"id":"continue","x":1084,"y":1260,"w":326,"h":76,"type":"box","text":"续段或恢复前\n仍用 A 的上门点测距","color":"red"},{"id":"firstGate","x":192,"y":1406,"w":254,"h":126,"type":"decision","text":"设备正常且\n距离达标？"},{"id":"nextGate","x":1084,"y":1406,"w":254,"h":126,"type":"decision","text":"设备正常且\n距离达标？"},{"id":"waitStart","x":516,"y":1406,"w":218,"h":92,"type":"box","text":"B 暂不起录\n条件恢复后重新判断"},{"id":"blocked","x":760,"y":1406,"w":218,"h":92,"type":"box","text":"续段失败则中断录音\n恢复失败则保持中断\n条件恢复后重新判断"},{"id":"begin","x":192,"y":1556,"w":326,"h":76,"type":"box","text":"B 重新起录，录音归 B\n中间的空档不补录"},{"id":"resume","x":1084,"y":1556,"w":326,"h":76,"type":"box","text":"开始下一段或恢复录音\n录音仍归 A"}],"edges":[{"from":"join","to":"ask","exit":"bottom","enter":"left","color":"red"},{"from":"change","to":"ask","exit":"bottom","enter":"top","color":"red"},{"from":"segment","to":"ask","exit":"bottom","enter":"right","color":"red"},{"from":"ask","to":"hasOthers","exit":"bottom","enter":"top","color":"red"},{"from":"hasOthers","to":"single","exit":"left","enter":"right","label":"否","color":"red"},{"from":"hasOthers","to":"group","exit":"bottom","enter":"top","label":"是","color":"red"},{"from":"group","to":"check","exit":"bottom","enter":"top","color":"red"},{"from":"check","to":"can","exit":"bottom","enter":"top","color":"red"},{"from":"can","to":"stop","exit":"left","enter":"right","label":"否","color":"red"},{"from":"can","to":"session","exit":"bottom","enter":"top","label":"是","color":"red"},{"from":"session","to":"restartExample","exit":"left","enter":"top","label":"未起录或已停录"},{"from":"session","to":"keepExample","exit":"bottom","enter":"top","label":"当前段仍在录音","color":"red"},{"from":"session","to":"resumeExample","exit":"right","enter":"top","label":"当前段已录满或录音中断","color":"red"},{"from":"restartExample","to":"start","exit":"bottom","enter":"top"},{"from":"keepExample","to":"keep","exit":"bottom","enter":"top","color":"red"},{"from":"resumeExample","to":"continue","exit":"bottom","enter":"top","color":"red"},{"from":"start","to":"firstGate","exit":"bottom","enter":"top"},{"from":"continue","to":"nextGate","exit":"bottom","enter":"top"},{"from":"firstGate","to":"waitStart","exit":"right","enter":"left","label":"否"},{"from":"nextGate","to":"blocked","exit":"left","enter":"right","label":"否"},{"from":"firstGate","to":"begin","exit":"bottom","enter":"top","label":"是"},{"from":"nextGate","to":"resume","exit":"bottom","enter":"top","label":"是"}]}</script>
-<script>
-(() => {
-const host=document.getElementById('decision-flow');
-const fragment=host.querySelector('template[shadowrootmode]');
-if(!host.shadowRoot && fragment) host.attachShadow({mode:'open'}).append(fragment.content.cloneNode(true));
-})();
-</script>
-</section>
-<section class="section" id="ownership" data-section="ownership">
-<h2><span>03</span>　B 合并上门后，录音归 A 还是归 B？</h2>
-<div class="diagram"><figure id="scenarios" class="diagram" data-section="timeline">
-<h3>A 的录音还没结束，B 合并后继续录，归 A</h3>
-<div data-selectable class="axis"><span style="left:0">09:40</span><span style="left:25%">10:10</span><span style="left:50%">10:40</span><span style="left:75%">11:10</span><span class="end changed-text" style="left:79.16666667%">11:15</span><span style="left:100%">11:40</span></div>
-<div data-selectable class="tracks">
-<div class="track"><span class="label">上门源单 A</span><div class="bar a"><span>A 确认上门</span><span>A 完结</span></div><div class="mark changed-text">B 仍可录，继续录音</div></div>
-<div class="track"><span class="label">合并单 B</span><div class="bar b"><span>B 确认上门，合并成功</span><span>B 完结</span></div></div>
-<div class="track"><span class="label">录音归 A</span><div class="segment changed-text">起录 · 第 1 段</div><div class="segment changed-text">第 2 段</div><div class="segment changed-text">第 3 段</div><div class="segment changed-text">第 4 段 · 停录</div></div>
-</div>
-<figcaption class="plan-note"><span>11:15　查询传 <code>servWorkId = A</code> → 可录工单为 B → 续录，归 A</span><span>11:40　查询传 <code>servWorkId = B</code> → 可录工单为空 → 停录</span></figcaption>
-<p class="detail plan-note" style="margin:5px 0 0 144px">两单均已授权。示例中每 30 分钟上传一段，停录时上传末段。每段只存一份，上传时传 <code>servWorkId = A</code>。<br>第 4 段与 A 重叠 5 分钟，与 B 重叠 30 分钟。共用录音不新增跨单回听权限。</p>
-</figure></div>
-<h3>上午 A 已停录，下午 B 起录，C 加入后仍归 B</h3>
-<div class="arrow-row" data-diagram="ownership" role="group" aria-label="上午停录，下午 B 和 C 先后合并上门">
-<div class="arrow-step" data-selectable id="join" style="width:225px;height:84px">上午 A 完结并停录<br>上午录音归 A</div><svg class="arrow-connector" viewBox="0 0 32 20" aria-hidden="true"><path d="M0 10H29"/><path d="M22 4L31 10L22 16Z" fill="currentColor" stroke="none"/></svg><div class="arrow-step" data-selectable id="active" style="width:225px;height:84px">下午 B 合并上门<br>授权、设备和测距均通过</div><svg class="arrow-connector changed" style="color:var(--flow-red)" viewBox="0 0 32 20" aria-hidden="true"><path d="M0 10H29"/><path d="M22 4L31 10L22 16Z" fill="currentColor" stroke="none"/></svg><div class="arrow-step changed" data-selectable id="new" style="width:225px;height:84px">B 重新起录，录音归 B<br>中间空档不补录</div><svg class="arrow-connector changed" style="color:var(--flow-red)" viewBox="0 0 32 20" aria-hidden="true"><path d="M0 10H29"/><path d="M22 4L31 10L22 16Z" fill="currentColor" stroke="none"/></svg><div class="arrow-step changed" data-selectable id="keep" style="width:225px;height:84px">C 合并后 B 完结<br>C 仍可录，录音仍归 B</div>
-</div>
-<p class="plan-note" id="upload" style="margin:12px 0 32px" data-selectable>示例中，B、C 的上门源单都是 A。下午上传录音传 <code>servWorkId = B</code>。计算 C 的完整性时，只计与 C 应录时段重叠的有效录音，上午的录音不计入。</p>
-<h3>完结顺序不同，录音怎么处理？</h3>
-<div class="diagram" data-diagram="orders" role="group" aria-label="完结顺序不同，录音怎么处理？" style="height:342px">
-<svg class="connectors" aria-hidden="true" width="1080" height="342" viewBox="0 0 1080 342"><defs><marker id="tip-orders" orient="auto" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="12" refY="6" viewBox="0 0 12 12"><path d="M0 0L12 6L0 12Z" fill="#505a68"/></marker></defs>
-<path data-edge="logA-carryB" d="M295 44H345" marker-end="url(#tip-orders)"/>
-<path data-edge="carryB-stopB" d="M708 44H758" marker-end="url(#tip-orders)"/>
-<path data-edge="logB-carryA" d="M295 138H345" marker-end="url(#tip-orders)"/>
-<path data-edge="carryA-stopA" d="M708 138H758" marker-end="url(#tip-orders)"/>
-<path data-edge="logLater-endA" d="M295 232H345" marker-end="url(#tip-orders)"/>
-<path data-edge="endA-startB" d="M708 232H758" marker-end="url(#tip-orders)"/>
-</svg>
-<div class="node" id="logA" style="left:0px;top:4px;width:295px;height:80px"><span>A 先完结<span class="sub">12 月 13 日 · 样本 38<br>10:52:46 A 完结，B 等待用户验收</span></span></div>
-<div class="node changed" id="carryB" style="left:345px;top:4px;width:363px;height:80px"><span>若 B 仍可录，续录且仍归 A<br>后台先算 A 的完整性</span></div>
-<div class="node" id="stopB" style="left:758px;top:4px;width:322px;height:80px"><span>11:10:29 B 完结，停录<br>后台计算 B 的完整性</span></div>
-<div class="node" id="logB" style="left:0px;top:98px;width:295px;height:80px"><span>B 先完结<span class="sub">12 月 9 日 · 样本 06<br>19:29:13 B 完结，A 未完结</span></span></div>
-<div class="node changed" id="carryA" style="left:345px;top:98px;width:363px;height:80px"><span>若 A 仍可录，续录且仍归 A<br>后台先算 B 的完整性，无需等 A 完结</span></div>
-<div class="node" id="stopA" style="left:758px;top:98px;width:322px;height:80px"><span>19:29:45 A 完结，停录</span></div>
-<div class="node" id="logLater" style="left:0px;top:192px;width:295px;height:80px"><span>A 完结后 B 才确认上门<span class="sub">12 月 12 日 · 样本 31<br>15:36:45 A 完结，B 仅领单</span></span></div>
-<div class="node changed" id="endA" style="left:345px;top:192px;width:363px;height:80px"><span>B 未确认上门，A 停录<br>后台计算 A 的完整性</span></div>
-<div class="node" id="startB" style="left:758px;top:192px;width:322px;height:80px"><span>15:37:08 B 合并上门并通过校验<br>B 重新起录，归 B，空档 23 秒不补录</span></div>
-<div data-selectable class="flow-note plan-note" style="left:0;top:280px;width:1080px"><b>样本说明</b>　时间取自工单日志。录音结果按方案推演，假设只有 A、B，A 先起录，两单服务期间均符合录音条件。<br><b>还有 C 时</b>　A、B 都已完结，只要 C 仍可录，就沿用原会话。最后一张可录工单退出时停录。</div>
-</div>
-</section>
-<section class="section" id="backend" data-section="backend">
-<h2><span>04</span>　录音归 A，怎么算 B 的录音完整性？</h2>
-<div class="diagram" data-diagram="backend" role="group" aria-label="B 完结后独立延迟计算，按 B 的应录时段从同次上门的录音中取重叠部分" style="width:1264px;height:125px">
-<svg class="connectors" aria-hidden="true" width="1264" height="125" viewBox="0 0 1264 125"><defs><marker id="tip-backend" orient="auto" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" viewBox="0 0 11 11"><path d="M0 0L11 5.5L0 11Z" fill="var(--flow-line)"/></marker><marker id="tip-backend-red" orient="auto" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" viewBox="0 0 11 11"><path d="M0 0L11 5.5L0 11Z" fill="var(--flow-red)"/></marker></defs>
-<path data-edge="finishWork-target" class="changed" d="M196 39H238" marker-end="url(#tip-backend-red)"/>
-<path data-edge="target-allRecords" class="changed" d="M468 39H510" marker-end="url(#tip-backend-red)"/>
-<path data-edge="allRecords-overlap" class="changed" d="M736 39H778" marker-end="url(#tip-backend-red)"/>
-<path data-edge="overlap-summary" class="changed" d="M1016 39H1058" marker-end="url(#tip-backend-red)"/></svg>
-<div data-selectable data-node id="finishWork" class="node start" style="left:0px;top:0;width:196px;height:78px"><span>B 完成或取消生效<br>按现有机制延迟计算</span></div>
-<div data-selectable data-for="finishWork" class="flow-note plan-note" style="left:0px;top:87px;width:196px;height:38px;display:flex;align-items:center;justify-content:center">无需等 A 完结</div>
-<div data-selectable data-node id="target" class="node changed" style="left:238px;top:0;width:230px;height:78px"><span>取 B 的业务节点时间<br>确定各阶段的应录时段</span></div>
-<div data-selectable data-for="target" class="flow-note plan-note" style="left:238px;top:87px;width:230px;height:38px;display:flex;align-items:center;justify-content:center"><button type="button" class="doc-link" data-doc="stage-times" aria-haspopup="dialog" aria-controls="doc-stage-times">查看节点字段<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6m0-6-8 8m-1-7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></button></div>
-<div data-selectable data-node id="allRecords" class="node changed" style="left:510px;top:0;width:226px;height:78px"><span>按合并上门关系找到 A<br>查同次上门的全部录音</span></div>
-<div data-selectable data-for="allRecords" class="flow-note plan-note" style="left:510px;top:87px;width:226px;height:38px;display:flex;align-items:center;justify-content:center">合并关系　<button type="button" class="doc-link" data-doc="list" aria-haspopup="dialog" aria-controls="doc-list">查看接口文档<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6m0-6-8 8m-1-7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></button></div>
-<div data-selectable data-node id="overlap" class="node changed" style="left:778px;top:0;width:238px;height:78px"><span>按 B 的应录时段截取录音<br>不区分 A 的录音阶段</span></div>
-<div data-selectable data-for="overlap" class="flow-note plan-note" style="left:778px;top:87px;width:238px;height:38px;display:flex;align-items:center;justify-content:center">录音分段　<button type="button" class="doc-link" data-doc="segments" aria-haspopup="dialog" aria-controls="doc-segments">查看接口文档<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6m0-6-8 8m-1-7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg></button></div>
-<div data-selectable data-node id="summary" class="node" style="left:1058px;top:0;width:206px;height:78px"><span>按原规则分阶段判定<br>只保存 B 的完整性结果</span></div>
-<div data-selectable data-for="summary" class="flow-note plan-note" style="left:1058px;top:87px;width:206px;height:38px;display:flex;align-items:center;justify-content:center">录音仍归 A</div>
-</div>
-<h3>按 B 的工单 ID 取各阶段的起止时间</h3>
-<table class="rule-table" style="width:1264px" aria-label="工单 B 的阶段起止时间与家电工单示例">
-<colgroup><col style="width:186px"><col style="width:280px"><col style="width:440px"><col style="width:358px"></colgroup>
-<thead><tr><th scope="col">B 的阶段</th><th scope="col">开始时间</th><th scope="col">结束时间</th><th scope="col">示例　B 是家电工单</th></tr></thead>
-<tbody>
-<tr><td><b>第一阶段</b><br>上门检测报价（510）</td><td><span class="changed-text">B 合并上门时记录的上门时间</span><br><code>visit_time</code>（无需再次扫码）</td><td><b>家电、家居、3C 等</b>　最后一次确认检测报告<br><b>门窗销售</b>　首次推送定制方案<br><b>房屋</b>　首次发送检测报告<br><b>新机销售</b>　首笔支付成功（含定金）</td><td>10:15　B 合并上门<br>10:35　最后一次确认检测报告<br><b>应录 10:15–10:35</b></td></tr>
-<tr><td><b>第三阶段</b><br>用户验收支付（530）</td><td><span class="changed-text">第一次发起验收或发起支付</span></td><td>尾款支付成功、最后一次验收通过、最后一次取消申请<br>取其中<b>最晚的时间</b></td><td>10:50　发起验收，10:55 发起尾款支付<br>11:00　尾款支付成功，B 完结<br><b>应录 10:50–11:00</b></td></tr>
-</tbody></table>
-<div class="plan-note" data-selectable style="margin-top:8px;width:1264px">仅比较有值的时间。若 B 在第一阶段取消生效且无结束时间，取最后一次取消申请时间。起止时间缺失或结束时间不晚于开始时间，该阶段暂不判定。<br>未进入或无需录音的阶段跳过。返修单不判第一阶段，新机销售无第三阶段。第二阶段只保留录音，不判完整性。</div>
-<div style="margin-top:26px">
-<h3 id="coverage-title">B 先完结，哪些录音计入 B 的完整性？</h3>
-<p class="plan-note" data-selectable>家电工单示例　A 等待用户验收时，工程师接着处理 B。B 合并上门后不另起录，现场录音始终归 A。</p>
-<figure class="diagram" id="coverage-example" style="width:1264px;margin:0" data-selectable aria-labelledby="coverage-title">
-<div style="position:relative;margin-left:144px;width:1080px;height:256px">
-<svg width="1080" height="256" viewBox="0 0 1080 256" aria-hidden="true" style="position:absolute;inset:0;overflow:visible;pointer-events:none">
-<g stroke="var(--flow-divider)" stroke-width="1.25" stroke-dasharray="4 4" fill="none">
-<path d="M0 64V113 M135 64V243 M315 90V243 M450 90V243 M540 90V243 M1080 64V113"/></g>
-<path d="M275 62V68L315 84V90 M410 62V68L450 84V90 M517 62V68L495 84V90 M613 62V68L540 84V90" fill="none" stroke="var(--flow-divider)" stroke-width="1.25"/>
-<path d="M0 90H1080" fill="none" stroke="var(--flow-line)" stroke-width="2"/>
-<g fill="var(--flow-line)"><circle cx="0" cy="90" r="4"/><circle cx="315" cy="90" r="2.75"/><circle cx="450" cy="90" r="2.75"/><circle cx="495" cy="90" r="2.75"/><circle cx="1080" cy="90" r="4"/></g>
-<g fill="var(--paper)" stroke="var(--flow-red)" stroke-width="2"><circle cx="135" cy="90" r="4"/><circle cx="540" cy="90" r="4"/></g>
-<path d="M135 129H540V195H135Z M315 129V195 M450 129V195" fill="var(--paper)" stroke="var(--flow-line)" stroke-width="1.75"/>
-<g stroke="var(--flow-red)" stroke-width="1.75" fill="var(--flow-red)" fill-opacity=".045"><rect x="135" y="206" width="180" height="40"/><rect x="450" y="206" width="90" height="40"/></g>
-</svg>
-<b style="position:absolute;left:-144px;top:15px">工单节点</b>
-<div style="position:relative;height:62px">
-<span data-minute="0" style="position:absolute;left:0"><b>10:00</b><br><span class="plan-note">A 上门</span></span>
-<span data-minute="15" style="position:absolute;left:135px;transform:translateX(-50%);text-align:center"><b>10:15</b><br><span class="plan-note">B 合并上门</span></span>
-<span data-minute="35" style="position:absolute;left:275px;transform:translateX(-50%);text-align:center"><b>10:35</b><br><span class="plan-note">B 最后一次确认检测报告</span></span>
-<span data-minute="50" style="position:absolute;left:410px;transform:translateX(-50%);text-align:center"><b>10:50</b><br><span class="plan-note">B 发起验收</span></span>
-<span data-minute="55" style="position:absolute;left:517px;transform:translateX(-50%);text-align:center"><b>10:55</b><br><span class="plan-note">B 发起尾款支付</span></span>
-<span data-minute="60" style="position:absolute;left:589px"><b>11:00</b><br><span class="plan-note">B 支付成功并完结</span></span>
-<span data-minute="120" style="position:absolute;right:0;text-align:right"><b>12:00</b><br><span class="plan-note">A 完结</span></span>
-</div>
-<b style="position:absolute;left:-144px;top:76px">现场录音</b>
-<div data-start="10:00" data-end="12:00" data-owner="A" style="position:absolute;inset:90px 0 auto;height:36px;white-space:nowrap" class="plan-note">
-<span style="position:absolute;left:0;top:5px">A 起录</span>
-<span class="changed-text" style="position:absolute;left:147px;top:5px">继续录音，归 A</span>
-<span class="changed-text" style="position:absolute;left:552px;top:5px">A 仍可录，继续录音</span>
-<span style="position:absolute;right:0;top:5px">停录</span>
-</div>
-<b style="position:absolute;left:-144px;top:148px">B 的服务阶段</b>
-<div data-track="stages" style="position:absolute;top:129px;left:0;width:100%;height:66px;display:grid;grid-template-columns:135px 180px 135px 90px 540px;text-align:center;align-items:center">
-<span class="plan-note">B 还未上门</span>
-<span data-start="10:15" data-end="10:35"><b>第一阶段</b><br><span class="plan-note">上门检测报价</span></span>
-<span data-start="10:35" data-end="10:50"><b>第二阶段</b><br><span class="plan-note">维修服务操作</span></span>
-<span data-start="10:50" data-end="11:00"><b>第三阶段</b><br><span class="plan-note">验收支付</span></span>
-<span class="plan-note" style="text-align:left;padding-left:18px">B 已完结</span>
-</div>
-<b style="position:absolute;left:-144px;top:212px">计入 B 的时长</b>
-<div data-track="coverage" style="position:absolute;left:0;top:206px;display:grid;grid-template-columns:135px 180px 135px 90px 540px;align-items:center;text-align:center;height:40px">
-<span class="plan-note">不计入</span>
-<span class="changed-text" data-start="10:15" data-end="10:35"><b>20 分钟</b></span>
-<span class="plan-note">不判完整性</span>
-<span class="changed-text" data-start="10:50" data-end="11:00"><b>10 分钟</b></span>
-<span class="plan-note" style="text-align:left;padding-left:18px">11:00 之后的录音不计入 B</span>
-</div>
-</div>
-<figcaption class="plan-note" style="margin:9px 0 0 144px"><b>B 从合并上门到完结共 45 分钟，录音全程覆盖。</b>第二阶段的 15 分钟不判完整性，第一、三阶段均无缺口。<br>假设每单完结 60 分钟后计算完整性，B 在 12:00 计算，A 在 13:00 计算。B 的计算时间由自身完结时间决定。</figcaption>
-</figure>
-</div>
-<div class="rule-box" data-selectable style="width:1264px;margin-top:20px"><b>每个阶段单独计算</b>　录音缺口 ＝ 应录时长 − 有效录音覆盖时长 − 豁免时长<br>查询同一工程师本次上门已入库的录音和中断记录，含已完结工单。录音重叠时同一秒只计一次。查询失败时保留原结果并重试。<br>应录时段内无有效录音，判为不完整。中断、豁免、最低录音时长和缺口阈值按原规则处理。</div>
-</section>
 </main></div>
-<dialog id="doc-stage-times" data-owner="backend" class="api-sheet" aria-labelledby="title-stage-times"><form method="dialog"><button class="doc-link" autofocus>关闭</button></form>
-<h3 id="title-stage-times">合并工单的阶段时间字段</h3>
-<p><b>按 B 的工单 ID 查询节点时间</b><br><code>ServWorkNodeTimeService#findByServWorkId</code><br>读取 <code>serv_work_node_time</code> 中 <code>serv_work_id = B</code> 的记录。</p>
-<p><b>第一阶段 · 上门检测报价（510）</b><br>上门时间　<code>visit_time</code><br>最后一次确认检测报告　<code>last_confirm_test_report_time</code><br>首次推送定制方案或首次发送检测报告　<code>first_send_test_report_time</code><br>新机销售首笔支付成功　<code>first_sale_pay_time</code></p>
-<p><b>第三阶段 · 用户验收支付（530）</b><br>首次去验收　<code>first_acceptance_time</code><br>首次发起尾款支付　<code>first_balance_pay_launch_time</code><br>尾款支付成功　<code>last_balance_pay_time</code><br>最后一次验收通过　<code>last_passed_test_report_time</code></p>
-<p><b>两阶段共用</b><br>最后一次取消申请　<code>last_cancel_apply_time</code></p></dialog>
-<dialog id="doc-visit" class="api-sheet" aria-labelledby="title-visit"><form method="dialog"><button class="doc-link" autofocus>关闭</button></form><h3 id="title-visit">B 确认上门</h3><p><b>工程师 App 调用工单服务端</b><br><code>ServWorkVisitModifyRemoteService#<wbr>combinedVisit</code><br><code>/ratel/biz-serv-work-delivery/<wbr>servWorkVisitModifyRemoteService/<wbr>combinedVisit</code></p><p><b>请求参数</b><br><code>servWorkId</code> 传 B 的工单 ID，<code>servOrderId</code> 传 B 的服务订单 ID。</p><p><b>返回结果</b><br><code>true</code> 表示合并上门成功，B 跳过上门扫码。<code>false</code> 时按普通上门流程处理。</p><p><b>合并成功后的录音判断</b><br>B 合并上门后沿用 A 的扫码用户 ID。工程师点击「知道了，继续服务」后，App 请求一次 <code>getServWorkPageBtn</code>，由服务端核实用户录音授权和各工单的服务状态。</p></dialog>
-<dialog id="doc-save" class="api-sheet" aria-labelledby="title-save"><form method="dialog"><button class="doc-link" autofocus>关闭</button></form><h3 id="title-save">保存合并上门关系</h3><p><b>复用接口</b><br><code>ServWorkOriginalRelationModifyRemoteService#<wbr><wbr>addServWorkOriginalRelation</code></p><p><b>服务端保存合并上门关系</b><br>工单原单关系表记录工单与原单的对应关系。已有「取消重复原单」「过保下单原单」两类，<span class="changed-text"><code>originalType</code> 拟新增「合并上门」</span>。每次传当前工单的 <code>servWorkId</code>、<code>servOrderId</code> 和本次上门的源工单号 <code>originalServWorkId</code>。接口返回是否保存成功。</p><p><b>B 匹配到 A</b><br><code>servWorkId = B</code>，<code>originalServWorkId = A</code>。</p><p><b>C 匹配到 B</b><br>先查到 B 的上门源单 A，再传 <code>servWorkId = C</code>，<code>originalServWorkId = A</code>。按 A 反查即可找到 B 和 C。</p><p>工单标记 1155 只表示该单已合并，操作日志类型 4008 记录当时匹配到的工单。</p></dialog>
-<dialog id="doc-list" class="api-sheet" aria-labelledby="title-list"><form method="dialog"><button class="doc-link" autofocus>关闭</button></form><h3 id="title-list">查找同次上门的工单</h3><div id="lookup-lanes" class="diagram" data-spec="relation-lookup-spec" role="group" aria-label="正查从合并单 B 或 C 找到上门源单 A，拟新增的反查从 A 找到合并单 B 和 C">
-<div class="relation-lines" style="position:absolute;left:0;top:0;width:576px;height:200px;pointer-events:none"><svg class="s" style="left:0;top:0;width:576px;height:200px" viewBox="0 0 576 200"><path d="M 170 29 L 271 29 L 271 29 L 372 29" fill="none" stroke="#505a68" stroke-width="1.75"/><polygon points="363,24 363,34 372,29" fill="#505a68"/><path d="M 372 84 L 271 84 L 271 84 L 170 84" fill="none" stroke="#e00000" stroke-width="1.75"/><polygon points="179,79 179,89 170,84" fill="#e00000"/></svg></div>
-<span class="edge-label" data-selectable style="left:271px;top:29px">正查</span>
-<span class="edge-label changed" data-selectable style="left:271px;top:84px">反查（拟增）</span>
-<div id="lookup-node-member" class="node" data-node data-selectable style="left:6px;top:8px;width:164px;height:42px">合并单 B 或 C</div>
-<div id="lookup-node-source" class="node" data-node data-selectable style="left:372px;top:8px;width:164px;height:42px">上门源单 A</div>
-<div id="lookup-node-members" class="node changed" data-node data-selectable style="left:6px;top:63px;width:164px;height:42px">合并单 B 和 C</div>
-<div id="lookup-node-root" class="node changed" data-node data-selectable style="left:372px;top:63px;width:164px;height:42px">上门源单 A</div>
-</div><p><b>复用接口</b><br><code>ServWorkOriginalRelationListRemoteService#<wbr>listServWorkOriginalRelations</code></p><p><b>现有查询</b><br>按 <code>servWorkId</code> 查询原单关系列表，可传 <code>servOrderId</code>。</p><p><b>本次拟扩展</b><br><span class="changed-text">增加按 <code>originalServWorkId</code> 和 <code>originalType</code> 反查的方式，只查「合并上门」关系。</span> 由源单 A 取回 B、C，合并 A 本单并去重。</p><p><b>使用范围</b><br>仅取当前工程师同次上门的工单。确认无合并关系时只查本单。录音判断检查仍可录的工单，完整性计算还要查已完结工单的录音。</p></dialog>
-<dialog id="doc-btn" class="api-sheet" aria-labelledby="title-btn"><form method="dialog"><button class="doc-link" autofocus>关闭</button></form><h3 id="title-btn">录音资格查询接口（拟新增）</h3><p><b>App 每次判断只发一次请求</b><br><code>servWorkId</code> 传当前工单 ID。<span class="changed-text">续段或中断恢复时，改传录音归属工单 ID。</span><br><span class="changed-text">跨单时加传录音归属工单 ID（<code>recordingServWorkId</code>）。</span><br>录音归 A，进入 B 时传 <code>servWorkId = B</code> 和 <code>recordingServWorkId = A</code>。</p><p><b>工单服务端逐单判断</b><br><span class="changed-text">先按 <code>servWorkId</code> 查上门源单。有源单记录，用源单 ID 反查合并单。没有源单记录，用传入的工单 ID 反查。<br>同一工程师本次上门的工单去重后逐单检查。</span>未合并时只查本单。<br>工单已上门未完结、服务中、非待二次上门，且用户录音授权有效，才可录。</p><p><b>返回给 App 的判断结果</b><br><span class="changed-text">跨单时返回 <code>sameVisit</code>，表示两单是否同次上门。</span>不同次上门按原规则切单。<br><span class="changed-text"><code>hasRecordableWork</code> 表示本次上门是否还有可录工单。</span><br><code>true</code>　至少一张可录，App 再判断是否起录、继续录、续段或恢复。<br><code>false</code>　全部不可录，App 停录并上传末段，尚未起录则不启动录音。</p><p><b>起录、续段或恢复时一并返回的参数</b><br>有可录工单时，返回起录工单的上门坐标 <code>lat</code>、<code>lng</code>，<br>距离阈值 <code>homeDistanceMeters</code>（米）和分段时长 <code>segmentSeconds</code>（秒）。<br><span class="changed-text">A 完结后 B 仍可录，原录音续段或恢复时仍用 A 的上门点。</span></p></dialog>
-<dialog id="doc-check" class="api-sheet" aria-labelledby="title-check"><form method="dialog"><button class="doc-link" autofocus>关闭</button></form><h3 id="title-check">工单服务端逐单检查</h3><p><b>状态及上门点</b><br><code>ServWorkDeliveryExtendListRemoteService#<wbr>getVisitPhonePointWithServWorkByServWorkId</code><br>逐单传 <code>servWorkId</code>，取 <code>status</code>、<code>resultStatus</code> 及上门经纬度 <code>lat</code>、<code>lng</code>。</p><p><b>录音授权及配置</b><br><code>ServWorkServiceRecordingListRemoteService#<wbr>getRecordingAuthNew</code><br>传入工单 ID（<code>servWorkId</code>），服务端依次按录音授权注册用户、扫码用户、下单用户的 ID 查询用户中心。任一用户的录音授权有效即返回 <code>recordingAuth = true</code>，均无有效授权则返回 <code>false</code>。<br>同时返回距离阈值 <code>homeDistanceMeters</code> 和分段时长 <code>segmentSeconds</code>。</p><p><b>底部按钮</b><br>复用工单按钮判断。<code>btnId = 53</code> 表示待二次上门。</p><p><b>本次拟调整</b><br>工单服务端汇总各单资格后一次返回。即使 B 是唯一可录工单，A 发起的原会话续段仍取 A 的上门点。</p><p><b>取消生效后再排除该工单</b><br>仅提交取消申请时仍按本单状态判断。</p><p><b>距离和设备校验</b><br>仅扫码授权起录免测距。合并上门起录、续段或恢复时，设备和当前定位须可用。起录工单的上门点缺失或为 (0, 0) 时，不能借用其他工单的坐标。距离不超过 <code>homeDistanceMeters</code>（米）才通过。未通过时，未起录则等待，正在续段则中断，恢复失败仍保持中断。超距后回到范围内自动重试，设备恢复后重新校验。</p></dialog>
-<dialog id="doc-segments" class="api-sheet" aria-labelledby="title-segments"><form method="dialog"><button class="doc-link" autofocus>关闭</button></form><h3 id="title-segments">查询录音与中断时段</h3><p><b>录音分段</b><br><code>recordingService.listServWorkServiceRecording</code><br>传 <code>servWorkId</code> 和 <code>recordingNodeList = [510, 520, 530]</code>，返回该工单的服务录音分段。</p><p><b>中断记录</b><br><code>recordingInterruptBService.listByServWorkIdSafely(servWorkId)</code><br>按录音归属工单号取中断记录。</p><p><b>本次拟调整</b><br>按合并关系扩大分段和中断的查询范围。用各段实际有效区间与 B 的应录时段取交集，重叠部分合并计时。只更新 B 的统计结果，文件归属和回听权限保持不变。</p><p><b>重叠录音去重</b><br>B 应录 10:00–10:10。A 覆盖 10:00–10:06，B 覆盖 10:05–10:09。两段合计覆盖 9 分钟，无豁免时缺口 1 分钟。</p></dialog>
+<dialog id="plan-image-dialog" aria-labelledby="plan-image-title">
+<h2 id="plan-image-title" aria-live="polite">截图查看</h2>
+<div class="plan-image-tools plan-toolbar" role="group" aria-label="图片查看">
+<button type="button" id="plan-image-prev" aria-label="上一张" title="上一张"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12.5 5-5 5 5 5"/></svg></button>
+<button type="button" id="plan-image-next" aria-label="下一张" title="下一张"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 5 5 5-5 5"/></svg></button>
+<span class="tool-divider" aria-hidden="true"></span>
+<button type="button" id="plan-image-close" aria-label="关闭图片" title="关闭图片"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
+</div>
+<div id="plan-image-viewport"><img id="plan-image-picture" alt="" draggable="false" hidden><p id="plan-image-error" role="status" hidden>图片加载失败</p></div>
+</dialog>
+<dialog id="doc-visit" class="api-sheet" aria-labelledby="title-visit"><form method="dialog"><button class="doc-link" autofocus>关闭</button></form>
+<h3 id="title-visit">合并上门</h3>
+<p><b>工程师 App 调用工单服务端</b><br><code>ServWorkVisitModifyRemoteService#<wbr>combinedVisit</code></p>
+<p><b>入参</b><br><code>servWorkId</code>　当前工单 ID，例如 B。<br><code>servOrderId</code>　当前工单对应的服务订单 ID。</p>
+<p><b>沿用现有合并上门规则</b><br>从同一工程师当天已上门的其他工单中，匹配上门用户 ID 有效、省市区和街道相同、联系电话有交集的工单。</p>
+<p><b>返回结果</b><br><code>true</code>　合并上门成功，B 跳过上门扫码。<br><code>false</code>　未合并，B 按普通上门流程处理。</p>
+</dialog>
+<dialog id="doc-upload" class="api-sheet" aria-labelledby="title-upload"><form method="dialog"><button class="doc-link" autofocus>关闭</button></form>
+<h3 id="title-upload">保存服务录音</h3>
+<p><b>工程师 App 调用工单服务端</b><br><code>ServWorkServiceRecordingModifyRemoteService#<wbr>addServiceRecording</code></p>
+<p><b>每段录音按现有接口提交一次</b><br><code>servWorkId</code>　这段录音所属的工单 ID，例如 A。<br><code>servOrderId</code>　对应的服务订单 ID。<br><code>recordingSrc</code>　录音文件地址。<br><code>recordingNode</code>　录音阶段。<br><code>recordingStartTimeStamp</code>、<code>recordingEndTimeStamp</code><br>本段录音的开始和结束时间戳（毫秒）。<br><code>recordingDuration</code>　录音时长（秒）。<br><code>recordingSessionId</code>、<code>segmentSeq</code>　录音会话 ID 和分段序号。</p>
+<p><b>返回结果</b><br><code>true</code> 表示本单录音记录已保存。App 按原流程处理结果，无需等待其他工单同步完成。</p>
+<p class="changed-text"><b>本单保存成功后</b><br>服务端异步查询同次上门的其他工单。对每张已上门、未完成且未取消的工单，在相同阶段保存这段录音的记录，复用原文件地址。没有符合条件的工单时，本段只保存在 A。</p>
+</dialog>
 <script id="api-links">
 for (const trigger of document.querySelectorAll('button[data-doc]')) {
   const modal = document.getElementById(trigger.getAttribute('aria-controls'));
@@ -657,12 +430,11 @@ for (const modal of document.querySelectorAll('.api-sheet')) {
   });
 }
 </script>
-
 <script id="plan-view-script">(() => {
 'use strict';
 const $=s=>document.querySelector(s),stage=$('#plan-stage'),world=$('#canvas');
 if(!stage||!world)return;
-const viewport=Object.freeze({minScale:.1,maxScale:2,initialMaxScale:1,initialMinScale:.78,fitPadding:32,buttonFactor:1.2,wheelDeltaLimit:100,panSensitivity:1,pinchSensitivity:.01});
+const viewport=Object.freeze({minScale:.1,maxScale:2,initialMaxScale:1,initialMinScale:.65,fitPadding:32,buttonFactor:1.2,wheelDeltaLimit:100,panSensitivity:1,pinchSensitivity:.01});
 const view={x:0,y:24,scale:1};let bounds={width:world.offsetWidth,height:world.offsetHeight},interacted=false;
 const clamp=s=>Math.max(viewport.minScale,Math.min(viewport.maxScale,s));
 function markInteraction(){interacted=true;}
@@ -861,7 +633,72 @@ const observer=new ResizeObserver(entries=>{
 });
 bars.forEach(bar=>observer.observe(bar));
 })();</script>
-
+<script id="plan-image-viewer-script">(() => {
+'use strict';
+const world=document.getElementById('canvas'),modal=document.getElementById('plan-image-dialog');
+if(!world||!modal)return;
+const sourceFor=trigger=>trigger.matches('img')?trigger:trigger.querySelector('img');
+const triggers=[...new Set(Array.from(world.querySelectorAll('.screen-row img,[data-image-preview]')).map(node=>node.closest('[data-image-preview]')||node.closest('button,a')||node))].filter(sourceFor);
+if(!triggers.length)return;
+const $=id=>document.getElementById(id),viewport=$('plan-image-viewport'),img=$('plan-image-picture'),toolbar=modal.querySelector('.plan-image-tools'),title=$('plan-image-title'),prev=$('plan-image-prev'),next=$('plan-image-next'),error=$('plan-image-error');
+let index=0,lastFocus=null,blankTap=null,fallbackUsed=false,density=1;
+const activePointers=new Set();
+function fit(){
+ if(!img.naturalWidth||!img.naturalHeight)return;
+ const w=img.naturalWidth/density,h=img.naturalHeight/density;
+ const scale=Math.min(1,Math.max(1,viewport.clientWidth-48)/w,Math.max(1,viewport.clientHeight-40)/h);
+ img.style.width=w*scale+'px';img.style.height=h*scale+'px';
+}
+function clearBlankTap(){blankTap=null;activePointers.clear();}
+function showPicture(n){
+ if(n<0||n>=triggers.length)return;
+ clearBlankTap();index=n;
+ const focused=document.activeElement;
+ prev.disabled=index===0;next.disabled=index===triggers.length-1;
+ if((focused===prev&&prev.disabled)||(focused===next&&next.disabled))modal.focus({preventScroll:true});
+ const source=sourceFor(triggers[index]);
+ density=source.dataset.pixelRatio==='2'?2:1;
+ title.textContent=source.alt||'截图查看';img.alt=source.alt||'';img.hidden=true;error.hidden=true;fallbackUsed=false;img.dataset.rawSrc=source.dataset.rawSrc||'';
+ img.src=source.currentSrc||source.src;if(img.complete&&img.naturalWidth){img.hidden=false;fit();}
+}
+function open(n){
+ lastFocus=triggers[n];window.planCanvas?.cancelGesture?.();
+ prev.hidden=next.hidden=triggers.length<2;
+ modal.showModal();showPicture(n);$('plan-image-close').focus({preventScroll:true});
+}
+triggers.forEach((trigger,n)=>{
+ trigger.dataset.imagePreview='';
+ if(!trigger.matches('button,a[href]')){trigger.tabIndex=0;trigger.setAttribute('role','button');trigger.setAttribute('aria-label',(sourceFor(trigger).alt||'截图')+'，打开图片查看');trigger.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();open(n);}});}
+ trigger.addEventListener('click',ev=>{ev.preventDefault();open(n);});
+});
+img.addEventListener('load',()=>{if(modal.open){img.hidden=false;error.hidden=true;fit();}});
+img.addEventListener('error',()=>{if(!modal.open)return;const raw=img.dataset.rawSrc;if(raw&&!fallbackUsed&&img.src!==raw){fallbackUsed=true;img.src=raw;}else{img.hidden=true;error.hidden=false;}});
+prev.onclick=()=>showPicture(index-1);
+next.onclick=()=>showPicture(index+1);
+$('plan-image-close').onclick=()=>modal.close();
+modal.addEventListener('close',()=>{clearBlankTap();if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});});
+function isBlankPoint(x,y){
+ const t=toolbar.getBoundingClientRect();if(x>=t.left&&x<=t.right&&y>=t.top&&y<=t.bottom)return false;
+ if(img.hidden||!img.naturalWidth)return true;
+ const r=img.getBoundingClientRect(),v=viewport.getBoundingClientRect();return !(x>=Math.max(r.left,v.left)&&x<=Math.min(r.right,v.right)&&y>=Math.max(r.top,v.top)&&y<=Math.min(r.bottom,v.bottom));
+}
+function trackMovement(ev){if(blankTap&&blankTap.id===ev.pointerId&&Math.hypot(ev.clientX-blankTap.x,ev.clientY-blankTap.y)>6)blankTap.moved=true;}
+modal.addEventListener('pointerdown',ev=>{activePointers.add(ev.pointerId);if(ev.button!==0||ev.isPrimary===false||activePointers.size!==1){blankTap=null;return;}blankTap={id:ev.pointerId,x:ev.clientX,y:ev.clientY,blank:isBlankPoint(ev.clientX,ev.clientY),moved:false,ended:false};},true);
+modal.addEventListener('pointermove',trackMovement,true);
+modal.addEventListener('pointerup',ev=>{activePointers.delete(ev.pointerId);trackMovement(ev);if(blankTap&&blankTap.id===ev.pointerId){blankTap.ended=true;blankTap.blank=blankTap.blank&&isBlankPoint(ev.clientX,ev.clientY);}},true);
+modal.addEventListener('pointercancel',clearBlankTap,true);
+modal.addEventListener('lostpointercapture',ev=>{if(blankTap&&blankTap.id===ev.pointerId&&!blankTap.ended)clearBlankTap();},true);
+modal.addEventListener('click',ev=>{const tap=blankTap;blankTap=null;if(ev.button!==0||!tap||!tap.ended||!tap.blank||tap.moved||!isBlankPoint(ev.clientX,ev.clientY))return;ev.preventDefault();ev.stopPropagation();modal.close();});
+modal.addEventListener('wheel',ev=>{blankTap=null;ev.preventDefault();ev.stopPropagation();},{passive:false});
+modal.addEventListener('keydown',ev=>{
+ clearBlankTap();
+ if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){
+  ev.preventDefault();showPicture(index+(ev.key==='ArrowLeft'?-1:1));
+ }
+});
+window.addEventListener('blur',clearBlankTap);
+window.addEventListener('resize',()=>{if(modal.open)fit();});
+})();</script>
 
 </body>
 </html>
