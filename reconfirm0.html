@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
-<title>天工系统 · 改价格原型</title>
+<title>天工系统 · 改价格原型 · 跳过原因分组平铺</title>
 <style>
 *{box-sizing:border-box}
 :root{--primary:#2468f2;--ink:#0b1634;--faint:#8a939c;--border:#e6eaef;--red:#f71f1f;--workspace:#f7f7f9;--rail:72px;font:14px/1.5715 -apple-system,system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";color:rgba(0,0,0,.85)}
@@ -169,7 +169,7 @@ em{font-style:normal;color:var(--red);margin-inline-end:4px}
 .selectHold select{padding-right:56px;background-position:right 23px center}
 .selectHold button{min-width:0;padding:0;border:0;position:absolute;top:10px;right:40px;line-height:12px;border-radius:50%;font-size:13px;width:13px;height:13px;font-weight:500;background:#d1d4d9;color:white}
 .selectHold button:hover{background:#b8bfc8}
-#quoteChoice{margin:20px 0 0;width:min(100%,480px);font-size:14px}
+#quoteChoice{margin:20px 0 0;width:100%;font-size:14px;container-type:inline-size}
 #quoteChoice .decisionRow,#specificReason{display:grid;grid-template-columns:128px minmax(0,1fr);column-gap:16px;align-items:start}
 #quoteChoice .required,#reasonLabel{line-height:32px;text-align:right;color:var(--ink)}
 #quoteChoice .required:before{content:'*';color:#f53f3f;margin-right:4px}
@@ -188,7 +188,7 @@ em{font-style:normal;color:var(--red);margin-inline-end:4px}
  #sendHint,#skipHint{margin-left:0}
 }
 @media(min-width:941px){
- #quoteChoice{max-width:calc(100% - var(--note-width,0px) - var(--note-edge))}
+ body:has(#changeNote:not(.folded)) :is(#quoteChoice,#quoteChoice+#actions){max-width:calc(100% - var(--note-width,0px) - var(--note-edge))}
 }
 @media(max-height:810px){
  .priceSheet:has(#quoteChoice) .income{margin-top:16px}
@@ -198,25 +198,57 @@ em{font-style:normal;color:var(--red);margin-inline-end:4px}
  #skipReasonArea{margin-top:6px}
  #quoteChoice+#actions{margin:14px 0}
 }
-#skipReason{display:block;position:relative;width:100%;height:32px;padding:0 60px 0 12px;text-align:left;background:#fff;border:1px solid #dbdee8;border-radius:4px;font-size:13px;overflow:hidden;text-overflow:ellipsis}
-#skipReason:empty:before{content:'请选择跳过用户确认原因';color:#a8adb6}
-#skipReason:after{content:'';position:absolute;right:14px;top:11px;width:6px;height:6px;border:solid #818a99;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
-#skipReason[aria-expanded=true]:after{top:14px;transform:rotate(225deg)}
-#reasonLabel:not(.required){color:#818a99}
-#skipReason:disabled{opacity:1;background:#f7f8fa;border-color:#e2e5ec}
-#skipReason:disabled:after{border-color:#b8bec9}
-#skipReason:enabled:hover,#skipReason:focus-visible,#skipReason[aria-expanded=true]{border-color:var(--primary);outline:0}
-#clearReason{position:absolute;right:30px;top:2px;width:24px;height:28px;color:#818a99;font-size:18px}
-#clearReason:hover{color:var(--ink)}
-#reasonList{position:fixed;inset:auto;margin:0;padding:4px 0;background:#fff;color:#151b26;border:1px solid #e6eaef;border-radius:4px;box-shadow:0 4px 12px #15243521;overflow:auto;overscroll-behavior:contain;font-size:13px}
-#reasonList:popover-open{display:flex;flex-direction:column}
-#reasonSearch{flex:none;margin:4px 8px 8px;width:calc(100% - 16px);height:32px;padding:0 10px;font-size:13px;border:1px solid #dbdee8;border-radius:4px}
-#reasonSearch:focus{outline:none;border-color:var(--primary)}
-#reasonOptions{max-height:224px;overflow-y:auto;overscroll-behavior:contain}
-#reasonEmpty{padding:10px;text-align:center;color:#818a99}
-#reasonList [role=option]{padding:6px 12px;line-height:20px;cursor:pointer}
-#reasonList [aria-selected=true]{color:var(--primary);font-weight:500}
-#reasonList [role=option]:hover,#reasonList .keyActive{background:#edf4ff}
+#quoteChoice :is(#sendHint,#skipHint){max-width:960px}
+#quoteChoice .fieldBox{max-width:540px}
+.reasonSide{text-align:right;padding-top:5px}
+#reasonLabel:not(.required){color:#828b9b}
+#reasonPanel{border:1px solid #e3e7ee;border-radius:4px;overflow:hidden;color:var(--ink)}
+.reasonLine{display:grid;grid-template-columns:100px minmax(0,1fr);align-items:stretch}
+.reasonLine+.reasonLine{border-top:1px solid #e9edf3}
+.reasonTitle{display:flex;align-items:center;justify-content:center;background:#f6f8fb;color:#47556d;font-weight:500;border-right:1px solid #e9edf3}
+.reasonItems{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:0 8px;padding:4px 15px}
+.reasonItem{display:flex;align-items:center;gap:8px;min-height:34px;line-height:20px;cursor:pointer}
+.reasonItem:has(:checked),.reasonItem:has(:enabled):hover{color:var(--primary)}
+#reasonPanel .reasonItem input{margin:0;flex:none;width:16px;height:16px;padding:0;accent-color:var(--primary);cursor:inherit}
+#quoteChoice input[type=radio]:focus-visible{outline:2px solid #b2ceff;outline-offset:2px}
+#reasonPanel[aria-disabled=true]{background:#fbfcfe;color:#969fae}
+#reasonPanel[aria-disabled=true] .reasonTitle{color:#808b9e}
+#reasonPanel[aria-disabled=true] .reasonItem{cursor:not-allowed}
+@container(max-width:1205px){
+ .reasonLine:last-child .reasonItems{grid-template-columns:1.2fr 1fr .6fr}
+ .reasonLine:nth-child(3) .reasonItems{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container(max-width:1000px){
+ .reasonLine{grid-template-columns:86px minmax(0,1fr)}
+ .reasonItems,.reasonLine:last-child .reasonItems{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container(max-width:745px){
+ #skipReasonArea .decisionRow{grid-template-columns:1fr}
+ .reasonSide{display:flex;justify-content:space-between;padding:0}
+ .reasonItems{padding:4px 10px}
+}
+@container(max-width:555px){
+ .reasonLine{grid-template-columns:1fr}
+ .reasonTitle{justify-content:flex-start;padding:5px 10px;border:0}
+ .reasonLine:nth-child(3) .reasonItems,.reasonLine:last-child .reasonItems{grid-template-columns:1fr}
+}
+@container(max-width:370px){.reasonItems{grid-template-columns:1fr}}
+@media(min-width:1220px) and (max-height:925px){
+ .priceSheet:has(#quoteChoice) .income{margin-top:24px}
+ .priceSheet:has(#quoteChoice) .breakdown{padding:12px 0}
+ #quoteChoice{margin-top:12px}
+ #quoteChoice+#actions{margin:16px 0}
+}
+@media(min-width:1220px) and (max-height:810px){
+ .priceSheet:has(#quoteChoice)>h3:first-of-type{margin-bottom:12px}
+ .priceSheet:has(#quoteChoice) .income{margin-top:14px}
+ .priceSheet:has(#quoteChoice) .breakdown{padding:6px 0}
+ #quoteChoice{margin-top:8px}
+ #quoteChoice+#actions{margin:12px 0}
+ #quoteChoice textarea{height:52px;min-height:52px}
+ .reasonItems{padding-block:1px}
+ .reasonItem{min-height:30px}
+}
 #specificReason{margin-top:8px}
 #detailCount{position:absolute;right:11px;bottom:2px;color:#5c626c;background:white;font-size:12px;line-height:17px;pointer-events:none}
 .destPage h3{margin-bottom:22px}
@@ -694,8 +726,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div id="noteContent">
     <p><b>取消二次弹窗</b>将「是否跳过用户确认」及「跳过原因」移至「剩余应收」下方，填写完成后点击底部「确认」直接提交。</p>
     <p><b>取消默认选中</b>「是否跳过用户确认」默认不选，交付经理必须主动选择，未选择时「确认」按钮置灰。</p>
-    <p><b>跳过原因常驻展示</b>未选择或选择「否」时，原因框置灰。选择「是」后启用且必填，切换回「否」时清空已填写内容。</p>
-    <p><b>跳过原因优化</b>优化 14 个原因的文案及排列顺序，保留搜索、清空功能。选择「其他」时必须填写具体原因，最多 200 字。</p>
+    <p><b>跳过原因常驻展示</b>未选择或选择「否」时，所有原因置灰。选择「是」后启用且必填，切换回「否」时清空已填写内容。</p>
+    <p><b>跳过原因分组平铺</b>14 个原因分为用户情况、操作受限、重复确认和特殊情况。点击原因即可选中，跨组也只能选一项。选择「其他」时必须填写其他原因，最多 200 字。</p>
     <section id="noteEvents" aria-label="埋点">
       <header>
         <h3>埋点</h3>
@@ -853,8 +885,7 @@ function commitQuote(){
  if(!valid(q))return notice(q.items.length?'用户应付金额不能为负数。':'请先添加服务项目。',true);
  const {skip,reason,detail,ready}=quoteDecision();
  if(!ready)return;
- closeReasonList();
- const reasonText=skip?'跳过原因：'+reason+(detail?'\n具体原因：'+detail:''):'';
+ const reasonText=skip?'跳过原因：'+reason+(detail?'\n其他原因：'+detail:''):'';
  const changed=dirty(),old=D.saved;
  if(changed){
   D.version++;D.saved=copy(D.draft);
@@ -997,7 +1028,6 @@ function openForm(title,body,ok,action,extra=''){
 }
 function hide(){
  if(!modal.open)return;
- closeReasonList();
  modal.close();modal.removeAttribute('aria-describedby');$('shade').hidden=true;stage.inert=false;$('tgBody').querySelector('.tabs').inert=false;
  if(catalogNoteState){
   setNoteFolded(catalogNoteState.folded);
@@ -1023,17 +1053,22 @@ const skipReasonCodes=new Map([
  ['系统异常，无法完成确认','SYSTEM_ERROR'],
  ['其他','OTHER']
 ]);
+const reasonGroups=[
+ ['用户情况',['USER_ABSENT','USER_BUSY','PROCESS_COMPLEX','FRAUD_CONCERN']],
+ ['操作受限',['WECHAT_UNAVAILABLE','PHONE_DIFFICULTY','MESSAGE_MISSING']],
+ ['重复确认',['PRODUCT_CHANGE','ORDER_TRANSFER','REORDER','WAIT_PARTS_OR_REPAIR']],
+ ['特殊情况',['CORPORATE_SETTLEMENT','SYSTEM_ERROR','OTHER']]
+];
+const reasonLabels=new Map([...skipReasonCodes].map(([text,code])=>[code,text]));
+function selectedReason(){return $('reasonPanel').querySelector('input:checked')?.value||''}
 function reasonOptions(){
- return '<div class="decisionRow"><label id="reasonLabel" for="skipReason">跳过原因</label>'+
-  '<div class="fieldBox"><button type="button" id="skipReason" role="combobox" aria-labelledby="reasonLabel" disabled aria-required="false" aria-controls="reasonOptions" aria-expanded="false"></button>'+
-  '<div id="reasonList" popover="manual">'+
-  '<input id="reasonSearch" type="search" role="combobox" aria-label="搜索原因" placeholder="搜索原因" aria-controls="reasonOptions" aria-autocomplete="list" aria-expanded="true" autocomplete="off">'+
-  '<div id="reasonOptions" role="listbox" aria-labelledby="reasonLabel">'+
-  [...skipReasonCodes.keys()].map((v,i)=>'<div id="reasonOpt'+i+'" role="option" aria-selected="false">'+esc(v)+'</div>').join('')+'</div>'+
-  '<div id="reasonEmpty" role="status" hidden>无匹配原因</div></div>'+
-  '<button type="button" id="clearReason" aria-label="清除跳过原因" hidden>×</button></div></div>'+
-  '<div id="specificReason" hidden><label class="required" for="reasonDetail">具体原因</label><div class="fieldBox">'+
-  '<textarea id="reasonDetail" maxlength="200" placeholder="请填写具体原因"></textarea><span id="detailCount">0/200</span></div></div>';
+ return '<div class="decisionRow"><div class="reasonSide"><div id="reasonLabel">跳过原因</div></div>'+
+  '<div id="reasonPanel" role="radiogroup" aria-labelledby="reasonLabel" aria-required="false" aria-disabled="true">'+
+  reasonGroups.map(([group,codes])=>'<div class="reasonLine"><div class="reasonTitle">'+esc(group)+'</div><div class="reasonItems">'+
+    codes.map(code=>'<label class="reasonItem"><input type="radio" name="skipReason" disabled value="'+esc(reasonLabels.get(code))+'"><span>'+esc(reasonLabels.get(code))+'</span></label>').join('')+
+    '</div></div>').join('')+'</div></div>'+
+  '<div id="specificReason" hidden><label class="required" for="reasonDetail">其他原因</label><div class="fieldBox">'+
+  '<textarea id="reasonDetail" maxlength="200" placeholder="请填写其他原因"></textarea><span id="detailCount">0/200</span></div></div>';
 }
 function quoteForm(){
  return '<section id="quoteChoice" aria-label="报价确认">'+
@@ -1053,14 +1088,16 @@ function syncQuoteDecision(){
  $('sendHint').hidden=choice!=='send';
  $('skipHint').hidden=!skip;
  $('reasonLabel').classList.toggle('required',skip);
- const select=$('skipReason'),detail=$('reasonDetail');
- if(!skip)select.value='';
- select.disabled=!skip;
- select.setAttribute('aria-required',String(skip));
- select.textContent=select.value;
- for(const item of $('reasonOptions').children)item.setAttribute('aria-selected',item.textContent===select.value);
- $('clearReason').hidden=!select.value;
- const other=skip&&select.value==='其他';
+ const panel=$('reasonPanel'),detail=$('reasonDetail');
+ panel.setAttribute('aria-required',String(skip));
+ panel.setAttribute('aria-disabled',String(!skip));
+ for(const input of panel.querySelectorAll('input')){
+  if(!skip)input.checked=false;
+  input.disabled=!skip;
+  input.required=skip;
+ }
+ const reason=selectedReason();
+ const other=skip&&reason==='其他';
  $('specificReason').hidden=!other;
  detail.required=other;detail.disabled=!other;
  if(!other)detail.value='';
@@ -1069,89 +1106,15 @@ function syncQuoteDecision(){
 }
 function quoteDecision(){
  const skip=selectedDecision()==='skip';
- const reason=skip?$('skipReason').value:'';
+ const reason=skip?selectedReason():'';
  const detail=reason==='其他'?$('reasonDetail').value.trim():'';
  const ready=skip?skipReasonCodes.has(reason)&&(reason!=='其他'||detail.length>0):selectedDecision()==='send';
  return {skip,reason,detail,ready};
 }
-function closeReasonList(){
- const list=$('reasonList');
- if(!list?.matches(':popover-open'))return;
- list.hidePopover();
- $('skipReason').setAttribute('aria-expanded','false');
-}
-function filterReasons(){
- const search=$('reasonSearch'),options=$('reasonOptions'),query=search.value.trim();
- search.removeAttribute('aria-activedescendant');
- options.querySelector('.keyActive')?.classList.remove('keyActive');
- for(const item of options.children)item.hidden=!item.textContent.includes(query);
- $('reasonEmpty').hidden=!!options.querySelector('[role=option]:not([hidden])');
- options.scrollTop=0;
-}
-function openReasonList(){
- const input=$('skipReason'),list=$('reasonList'),r=input.getBoundingClientRect();
- const down=innerHeight-r.bottom-10,up=r.top-10;
- list.style.width=r.width+'px';list.style.left=r.left+'px';
- list.style.maxHeight=Math.max(down,up)+'px';
- $('reasonSearch').value='';
- filterReasons();
- list.showPopover();
- const above=down<list.offsetHeight&&up>down;
- list.style.top=above?'auto':r.bottom+4+'px';
- list.style.bottom=above?innerHeight-r.top+4+'px':'auto';
- input.setAttribute('aria-expanded','true');
- $('reasonSearch').focus({preventScroll:true});
- list.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest'});
-}
-function pickReason(value){
- closeReasonList();
- $('skipReason').value=value;
- syncQuoteDecision();
- $('skipReason').focus();
-}
 stage.addEventListener('change',e=>{
- if(e.target.name==='skipDecision'){closeReasonList();syncQuoteDecision()}
-});
-stage.addEventListener('click',e=>{
- if(e.target.id==='skipReason')return $('reasonList').matches(':popover-open')?closeReasonList():openReasonList();
- if(e.target.id==='clearReason')return pickReason('');
- if(e.target.matches('#reasonList [role=option]'))pickReason(e.target.textContent);
-});
-document.addEventListener('pointerdown',e=>{
- if(!e.target.closest('#skipReason,#reasonList'))closeReasonList();
-},true);
-stage.addEventListener('scroll',closeReasonList);
-window.addEventListener('resize',closeReasonList);
-stage.addEventListener('keydown',e=>{
- if(e.isComposing||!['skipReason','reasonSearch'].includes(e.target.id))return;
- const list=$('reasonList'),open=list.matches(':popover-open');
- if(open&&e.key==='Tab'){closeReasonList();$('skipReason').focus();return}
- if(open&&e.key==='Escape'){
-  e.preventDefault();e.stopPropagation();closeReasonList();$('skipReason').focus();return;
- }
- if(!open&&!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
- if(!open)openReasonList();
- const options=[...list.querySelectorAll('[role=option]:not([hidden])')],last=options.length-1;
- const active=list.querySelector('.keyActive'),search=$('reasonSearch');
- if(e.key==='Enter'){
-  e.preventDefault();
-  const item=active||(search.value.trim()?options[0]:null);
-  if(item)pickReason(item.textContent);
-  return;
- }
- if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
- if(search.value&&['Home','End'].includes(e.key))return;
- e.preventDefault();
- if(!options.length)return;
- let i=options.indexOf(active||list.querySelector('[aria-selected=true]'));
- i=e.key==='Home'?0:e.key==='End'?last:e.key==='ArrowDown'?Math.min(last,i+1):i<0?last:Math.max(0,i-1);
- active?.classList.remove('keyActive');
- options[i].classList.add('keyActive');
- options[i].scrollIntoView({block:'nearest'});
- search.setAttribute('aria-activedescendant',options[i].id);
+ if(e.target.name==='skipDecision'||e.target.name==='skipReason')syncQuoteDecision();
 });
 stage.addEventListener('input',e=>{
- if(e.target.id==='reasonSearch')filterReasons();
  if(e.target.id==='reasonDetail')syncQuoteDecision();
 });
 function product(){
@@ -1430,6 +1393,7 @@ function setNoteFolded(folded){
  $('noteVerb').textContent=folded?'展开改动说明':verb;
  noteContent.hidden=folded;
 }
+setNoteFolded(true);
 noteToggle.addEventListener('click',()=>setNoteFolded(!note.classList.contains('folded')));
 new ResizeObserver(()=>{
  const box=note.getBoundingClientRect();
