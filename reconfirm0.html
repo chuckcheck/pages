@@ -169,35 +169,56 @@ em{font-style:normal;color:var(--red);margin-inline-end:4px}
 .selectHold select{padding-right:56px;background-position:right 23px center}
 .selectHold button{min-width:0;padding:0;border:0;position:absolute;top:10px;right:40px;line-height:12px;border-radius:50%;font-size:13px;width:13px;height:13px;font-weight:500;background:#d1d4d9;color:white}
 .selectHold button:hover{background:#b8bfc8}
-#opdialog.skipDialog{width:min(620px,94%)}
-#opdialog.skipQuestion{width:min(420px,94%)}
-#opdialog.skipQuestion header{margin-bottom:0}
-.skipQuestion #dialogActions{flex-wrap:wrap}
-#dialogActions .skipLink{margin-right:auto;color:#475469;line-height:22px;padding:5px 0}
-#dialogActions .skipLink:hover{color:var(--primary)}
-.skipDialog input[type=radio]{width:16px;height:16px;cursor:pointer;margin:0;padding:0;accent-color:var(--primary)}
-.skipDialog input:focus-visible{outline:2px solid #a2bafa;outline-offset:1px}
-#reasonGroup{margin:16px 0 0;padding:0;border:0;min-width:0;color:var(--ink)}
-#reasonGroup legend{padding:0;margin-bottom:4px}
-#reasonGroup legend::before{content:"*";color:var(--red);margin-right:4px}
-#reasonGroup .reason-list{display:flex;align-items:flex-start;margin-left:14px;padding:5px 0;border-bottom:1px solid #e6eaef}
-#reasonGroup .reason-label{flex:0 0 110px;margin-right:20px;color:var(--faint);line-height:30px}
-#reasonGroup .reason-content{display:flex;flex-wrap:wrap;column-gap:16px}
-#reasonGroup .reas-op{display:flex;align-items:center;gap:8px;line-height:30px;cursor:pointer;white-space:nowrap}
-#reasonGroup .reas-op:hover{color:var(--primary)}
-#reasonGroup .reas-op input{flex:none}
-#reasonOther label{display:block;margin-bottom:6px}
-#reasonOther textarea{width:100%;display:block}
-@media(max-width:720px){#reasonGroup .reason-list{display:block;margin-left:0}}
-#reasonOther{margin-top:12px}
-#reasonOther textarea{height:64px;resize:vertical}
-.skipDialog #dialogMain{padding:0}
-.skipDialog #skipEffect{color:#475469;margin:0 0 16px;line-height:22px}
-.skipItems{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:8px 20px;line-height:22px}
-.skipItems>span{overflow-wrap:anywhere}
-.skipItems>span:nth-child(even){color:#475469}
-.skipAmount{border-top:1px solid #e8e9eb;margin-top:16px;padding-top:14px;display:flex;align-items:center;justify-content:space-between}
-.skipAmount strong{font-size:18px;line-height:26px;color:var(--red);font-weight:500}
+#quoteChoice{margin:20px 0 0;width:min(100%,480px);font-size:14px}
+#quoteChoice .decisionRow,#specificReason{display:grid;grid-template-columns:128px minmax(0,1fr);column-gap:16px;align-items:start}
+#quoteChoice .required,#reasonLabel{line-height:32px;text-align:right;color:var(--ink)}
+#quoteChoice .required:before{content:'*';color:#f53f3f;margin-right:4px}
+#decisionGroup{display:flex;align-items:center;gap:28px;min-height:32px}
+#decisionGroup label{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:32px}
+#decisionGroup input{width:16px;height:16px;cursor:pointer;margin:0;padding:0;accent-color:var(--primary)}
+#sendHint,#skipHint{margin:5px 0 0 144px;font-size:13px;line-height:20px;color:#626d81}
+#skipHint{color:#b85609}
+#skipReasonArea{margin-top:10px}
+#quoteChoice .fieldBox{position:relative}
+#quoteChoice textarea{display:block;width:100%;height:70px;min-height:66px;resize:vertical;padding:6px 12px 18px}
+#quoteChoice+#actions{margin-top:22px}
+@media(max-width:550px){
+ #quoteChoice .decisionRow,#specificReason{grid-template-columns:1fr}
+ #quoteChoice .required,#reasonLabel{text-align:left}
+ #sendHint,#skipHint{margin-left:0}
+}
+@media(min-width:941px){
+ #quoteChoice{max-width:calc(100% - var(--note-width,0px) - var(--note-edge))}
+}
+@media(max-height:810px){
+ .priceSheet:has(#quoteChoice) .income{margin-top:16px}
+ .priceSheet:has(#quoteChoice) .breakdown{padding:8px 0}
+ #quoteChoice{margin-top:8px}
+ #quoteChoice textarea{height:60px;min-height:60px}
+ #skipReasonArea{margin-top:6px}
+ #quoteChoice+#actions{margin:14px 0}
+}
+#skipReason{display:block;position:relative;width:100%;height:32px;padding:0 60px 0 12px;text-align:left;background:#fff;border:1px solid #dbdee8;border-radius:4px;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+#skipReason:empty:before{content:'请选择跳过用户确认原因';color:#a8adb6}
+#skipReason:after{content:'';position:absolute;right:14px;top:11px;width:6px;height:6px;border:solid #818a99;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+#skipReason[aria-expanded=true]:after{top:14px;transform:rotate(225deg)}
+#reasonLabel:not(.required){color:#818a99}
+#skipReason:disabled{opacity:1;background:#f7f8fa;border-color:#e2e5ec}
+#skipReason:disabled:after{border-color:#b8bec9}
+#skipReason:enabled:hover,#skipReason:focus-visible,#skipReason[aria-expanded=true]{border-color:var(--primary);outline:0}
+#clearReason{position:absolute;right:30px;top:2px;width:24px;height:28px;color:#818a99;font-size:18px}
+#clearReason:hover{color:var(--ink)}
+#reasonList{position:fixed;inset:auto;margin:0;padding:4px 0;background:#fff;color:#151b26;border:1px solid #e6eaef;border-radius:4px;box-shadow:0 4px 12px #15243521;overflow:auto;overscroll-behavior:contain;font-size:13px}
+#reasonList:popover-open{display:flex;flex-direction:column}
+#reasonSearch{flex:none;margin:4px 8px 8px;width:calc(100% - 16px);height:32px;padding:0 10px;font-size:13px;border:1px solid #dbdee8;border-radius:4px}
+#reasonSearch:focus{outline:none;border-color:var(--primary)}
+#reasonOptions{max-height:224px;overflow-y:auto;overscroll-behavior:contain}
+#reasonEmpty{padding:10px;text-align:center;color:#818a99}
+#reasonList [role=option]{padding:6px 12px;line-height:20px;cursor:pointer}
+#reasonList [aria-selected=true]{color:var(--primary);font-weight:500}
+#reasonList [role=option]:hover,#reasonList .keyActive{background:#edf4ff}
+#specificReason{margin-top:8px}
+#detailCount{position:absolute;right:11px;bottom:2px;color:#5c626c;background:white;font-size:12px;line-height:17px;pointer-events:none}
 .destPage h3{margin-bottom:22px}
 .destPage .amountRow{display:flex;align-items:center;min-height:32px;margin:12px 0;gap:12px}
 .amountRow>span:first-child{flex:none;text-align:right;width:min(165px,42%)}
@@ -549,10 +570,30 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #noteContent b{color:#252525;margin-right:.55em}
 #noteContent em{color:#d9001b;font-style:normal}
 #noteEvents{margin-top:12px;padding-top:10px;border-top:1px solid #e1e5eb}
-#noteEvents header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:3px}
+#noteEvents header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:3px}
 #noteEvents h3{font:700 1em/1.5 var(--plan-sans);color:#252525}
-#fieldToggle{font-size:.9em;color:#1762ba}
-#fieldToggle:hover{text-decoration:underline}
+#openEventSpec{display:inline-flex;align-items:center;gap:5px;font-size:.9em;color:#1762ba;font-weight:500}
+#openEventSpec::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+#openEventSpec:hover{text-decoration:underline}
+#eventSpec{width:min(780px,calc(100vw - 32px));max-height:calc(100vh - 48px);border:0;border-radius:6px;padding:0;color:var(--ink);background:white;box-shadow:0 10px 36px #101d3930}
+#eventSpec::backdrop{background:rgba(0,0,0,.45)}
+#eventSpec header{position:sticky;top:0;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--border)}
+#eventSpec h2{font-size:18px;font-weight:600}
+#eventSpec .close{width:28px;height:28px;color:#707b90}
+#eventSpec .close:hover{color:var(--primary)}
+#eventSpec .specBody{padding:20px 24px 24px;line-height:1.65;color:#38445a}
+#eventSpec .specTable{overflow-x:auto;margin:16px 0 20px}
+#eventSpec table{min-width:590px;border:1px solid var(--border);border-radius:4px}
+#eventSpec th,#eventSpec td{padding:11px 14px;line-height:1.65}
+#eventSpec th{font-weight:600}
+#eventSpec th:first-child{width:142px}
+#eventSpec th:nth-child(2){width:33%}
+#eventSpec tr:last-child td{border-bottom:0}
+#eventSpec b{font-weight:600;color:var(--ink);margin-right:12px}
+#eventSpec ul{margin:6px 0 0;padding-left:20px}
+#eventSpec li+li,#eventSpec .specBody p+p{margin-top:4px}
+#eventSpec ul+b{display:block;margin-top:16px}
+#eventSpec li{text-wrap:pretty}
 #eventFields{margin-top:8px;font-size:.9em;color:#475469}
 #changeNote.folded{width:auto;border:0;padding:0;background:transparent}
 #changeNote.folded #noteTitle{display:none}
@@ -598,13 +639,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 }
 @media(max-height:630px){
   #opdialog[open]{max-height:calc(100% - 14px - var(--note-space))}
-}
-@media(min-width:1100px){
-  #opdialog.skipDialog[open]{max-height:calc(100% - min(60px,8vh) - 16px)}
-  #opdialog.skipDialog[open]{right:max(0px,calc(2 * (var(--note-width,0px) + var(--note-edge) + 326px) - 100%))}
-}
-@media(max-width:1099px){
-  body:has(#opdialog.skipDialog[open]) #changeNote:not(.folded){max-height:24vh}
 }
 </style>
 </head>
@@ -658,24 +692,48 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <button id="noteToggle" type="button" aria-expanded="true" aria-controls="noteContent" aria-label="收起改动说明"><span id="noteVerb">收起</span></button>
   </header>
   <div id="noteContent">
-    <p><b>确认改价</b>报价有变动时，提交前选择是否跳过用户确认。无变动时不弹窗、不提交，仅提示<em>「报价未变动，请先修改报价。」</em></p>
-    <p><b>不跳过</b>自动向用户推送最新检测报告。工程师 App 跳到<em>「确认检测报告」页</em>。用户同意后，工程师点击「开始服务」。</p>
-    <p><b>跳过确认</b>改价时跳过或单独跳过，均须选择原因，不再推送确认消息。工程师 App <em>返回首页</em>，重新进入工单时直达工单操作页。</p>
-    <p><b>工单操作日志</b>「跳过确认」记录跳过原因、操作人和时间。填写的「其他原因」仅保存在日志中。</p>
+    <p><b>取消二次弹窗</b>将「是否跳过用户确认」及「跳过原因」移至「剩余应收」下方，填写完成后点击底部「确认」直接提交。</p>
+    <p><b>取消默认选中</b>「是否跳过用户确认」默认不选，交付经理必须主动选择，未选择时「确认」按钮置灰。</p>
+    <p><b>跳过原因常驻展示</b>未选择或选择「否」时，原因框置灰。选择「是」后启用且必填，切换回「否」时清空已填写内容。</p>
+    <p><b>跳过原因优化</b>优化 14 个原因的文案及排列顺序，保留搜索、清空功能。选择「其他」时必须填写具体原因，最多 200 字。</p>
     <section id="noteEvents" aria-label="埋点">
       <header>
         <h3>埋点</h3>
-        <button id="fieldToggle" type="button" aria-controls="eventFields" aria-expanded="false">查看字段</button>
+        <button type="button" id="openEventSpec" aria-haspopup="dialog" aria-controls="eventSpec">产品埋点需求表</button>
       </header>
-      <p>「后台改价成功」和「跳过确认成功」分别统计，同时操作各记一次。</p>
-      <div id="eventFields" hidden>
-        <p><b>共同字段</b>工单号、报价版本、操作时间。同一工单同一版报价，每种事件只记一次。</p>
-        <p><b>后台改价成功</b>改价前后的产品 ID、服务项 ID、单价（分）和数量。</p>
-        <p><b>跳过确认成功</b>当前产品 ID、跳过原因编码，按编码统计跳过次数。</p>
+      <div id="eventFields">
+        <p><b>后台改价成功</b>按改价前的产品统计改价次数和改价率。对比改价前后的产品、服务项、单价和数量，找出需要调整的报价或前台产品配置。</p>
       </div>
     </section>
   </div>
 </aside>
+<dialog id="eventSpec" aria-labelledby="eventSpecTitle">
+  <header>
+    <h2 id="eventSpecTitle">产品埋点需求表</h2>
+    <form method="dialog"><button class="close" aria-label="关闭产品埋点需求表">×</button></form>
+  </header>
+  <div class="specBody">
+    <p><b>统计时间</b>优先使用埋点平台记录的事件时间，平台未记录时再补传操作时间。</p>
+    <div class="specTable">
+      <table aria-label="埋点事件及字段">
+        <thead><tr><th scope="col">事件名称</th><th scope="col">触发时机</th><th scope="col">采集字段</th></tr></thead>
+        <tbody>
+          <tr><td>后台改价成功</td><td>报价发生变化且保存成功</td><td>工单号、改价前后的产品 ID、对应服务项 ID、单价（分）和数量</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <b>分析指标</b>
+    <ul>
+      <li>按改价前的产品统计改价次数，对比产品替换、服务项增删与替换、单价和数量变化。</li>
+      <li>产品改价率 = 该产品改价工单数 ÷ 同期该产品全部报价工单数。两者均按工单号去重，分母取自报价记录。</li>
+    </ul>
+    <b>记录规则</b>
+    <ul>
+      <li>每次实际改价并保存成功只记一次，无论是否跳过用户确认。报价未变、取消或提交失败均不记录。</li>
+      <li>检测报告推送失败不影响已成功的改价计数。跳过原因及具体说明保留在工单操作日志中，不随埋点上报。</li>
+    </ul>
+  </div>
+</dialog>
 <script>
 (()=>{
 'use strict';
@@ -690,7 +748,7 @@ const freight=item('ship','运杂费',2500,'次','附加项','不新增保修');
 const leak=item('leak','明管漏水点维修',23800,'处','服务收费','漏水点维修保修');
 const material=item('userpart','用户指定材料',23800,'项','服务收费','按用户指定材料约定');
 const circuit=item('detect','线路漏电检测',26800,'次','服务收费','检测服务约定');
-const eventTitles={price:'后台改价成功',skip:'跳过确认成功'};
+const eventTitles={price:'后台改价成功'};
 // 原型产品使用固定模拟 ID，服务项沿用已有 ID，单价以分为单位。
 const demoProductIds={
  '冰柜维修（＜300L）':'demo-freezer','冰箱维修':'demo-fridge','集成灶维修.':'demo-hob',
@@ -752,11 +810,10 @@ function eventFor(type,version=D.version){
 }
 function track(type,fields,history=false){
  const exists=eventFor(type);if(exists)return exists;
- const event={type,name:eventTitles[type],eventId:[D.orderId,D.version,type].join('/'),
-   workId:D.orderId,quoteVersion:D.version,
-   time:history?'2026-12-15 09:26:18':new Date().toLocaleString('sv-SE',{hour12:false}),...fields};
- // 操作人留给工单日志，埋点只上报统计所需的报价信息。
- const entry={...event,operator:document.querySelector('.user').textContent.trim()};
+ const event={type,name:eventTitles[type],workId:D.orderId,...fields};
+ // 报价版本仅用于本地去重，操作人和时间供工单日志使用。
+ const entry={...event,quoteVersion:D.version,operator:document.querySelector('.user').textContent.trim(),
+   time:history?'2026-12-15 09:26:18':new Date().toLocaleString('sv-SE',{hour12:false})};
  D.events.push(entry);
  if(!history)window.dispatchEvent(new CustomEvent('quote-track',{detail:copy(event)}));
  return entry;
@@ -767,50 +824,48 @@ function quoteDetails(quote){
 function addPriceEvent(before,after,history=false){
  return track('price',{before:quoteDetails(before),after:quoteDetails(after)},history);
 }
-function addSkipEvent(reasonCode){
- return track('skip',{productId:demoProductIds[D.saved.product],reasonCode});
-}
 function record(type,content,operator='系统',time=new Date().toLocaleString('sv-SE',{hour12:false})){
  D.entries.unshift({type,content,operator,time});
 }
-function logChange(before,after,ev){
+function logChange(before,after,ev,extra=''){
  const show=q=>q.product+'　'+describe(q)+'　'+yuan(due(q));
- record('改价格','调整前　'+show(before)+'\n调整后　'+show(after),ev.operator,ev.time);
+ record('改价格','调整前　'+show(before)+'\n调整后　'+show(after)+extra,ev.operator,ev.time);
 }
 function notice(msg,warn=false){if(msg)toast(msg,warn?'warn':'');else $('tip').hidden=true}
 const opt=(list,current,placeholder)=>'<option value="">'+placeholder+'</option>'+list.map(s=>'<option '+(s===current?'selected':'')+'>'+esc(s)+'</option>').join('');
 const valid=q=>q.items.length>0&&due(q)>=0;
 const canUsePrice=()=>current==='price'&&D.changeThePricePermit&&!legacy()&&!locked();
-const canSubmit=()=>canUsePrice()&&dirty()&&valid(D.draft);
-const canSkip=()=>canUsePrice()&&D.status==='waiting'&&valid(D.saved);
 const modal=$('opdialog'), area=$('dialogMain');
 const error=(msg)=>{$('dialogErr').textContent=msg};
 const locked=()=>D.key==='locked';
-function infoQuote(q){
- const rows=q.items.map(i=>'<span>'+esc(i.name)+'</span><span>× '+i.q+'</span>').join('');
- return '<div class="skipItems">'+rows+'</div><div class="skipAmount">用户应付<strong>'+yuan(due(q))+'</strong></div>';
-}
 function commitQuote(){
- if(!modal.open||!modal.classList.contains('skipDialog'))return;
- const editing=modal.dataset.mode==='price';
- if(!(editing?canSubmit():canSkip())||modal.dataset.workId!==D.orderId||+modal.dataset.version!==D.version||
-    modal.dataset.quote!==serialize(editing?D.draft:D.saved)){
-  hide();render();notice('报价或权限有变化，请刷新。',true);return;
+ const choice=$('quoteChoice');
+ if(!choice||modal.open||!canUsePrice())return;
+ if(choice.dataset.workId!==D.orderId||+choice.dataset.version!==D.version||
+    choice.dataset.quote!==serialize(D.draft)){
+  render();notice('报价或权限有变化，请刷新。',true);return;
  }
+ if(!dirty()&&D.status!=='waiting'){
+  const msg={accepted:'用户已确认本次报价。',skip:'本次报价已跳过确认。',rejected:'用户已拒绝本次报价，请先修改报价。'};
+  return notice(msg[D.status]||'当前报价无需处理。',true);
+ }
+ const q=D.draft;
+ if(!valid(q))return notice(q.items.length?'用户应付金额不能为负数。':'请先添加服务项目。',true);
  const {skip,reason,detail,ready}=quoteDecision();
  if(!ready)return;
- hide();
- if(editing){
-  const old=D.saved;
-  D.version++;D.saved=copy(D.draft);D.status=skip?'skip':'waiting';
-  D.sent=skip?'未发送':'已发送';
-  logChange(old,D.saved,addPriceEvent(old,D.saved));
-  if(!skip)record('发送检测报告','发送方式：zmn_delivery_overhaul_check\n'+describe(D.saved)+'　用户应付 '+yuan(due(D.saved)));
+ closeReasonList();
+ const reasonText=skip?'跳过原因：'+reason+(detail?'\n具体原因：'+detail:''):'';
+ const changed=dirty(),old=D.saved;
+ if(changed){
+  D.version++;D.saved=copy(D.draft);
+  logChange(old,D.saved,addPriceEvent(old,D.saved),skip?'\n'+reasonText:'');
  }
- if(skip){
-  D.status='skip';
-  const ev=addSkipEvent(skipReasonCodes.get(reason));
-  record('跳过确认','跳过原因：'+reason+(detail?'\n其他原因：'+detail:'')+'\n'+D.saved.product+'　'+describe(D.saved)+'　用户应付 '+yuan(due(D.saved)),ev.operator,ev.time);
+ D.status=skip?'skip':'waiting';
+ D.stage=skip?'待服务':'待确认';
+ D.sent=skip?'未发送':'已发送';
+ if(!skip)record('发送检测报告','发送方式：zmn_delivery_overhaul_check\n'+describe(D.saved)+'　用户应付 '+yuan(due(D.saved)));
+ if(skip&&!changed){
+  record('跳过确认',reasonText+'\n'+D.saved.product+'　'+describe(D.saved)+'　用户应付 '+yuan(due(D.saved)),document.querySelector('.user').textContent.trim());
  }
  render();toast('操作成功');
 }
@@ -888,14 +943,14 @@ function summary(q){
 function actionbar(q){
  const actions=legacy()
    ?btn('legacy','确认','primary',locked()||!valid(q)?'disabled':'')
-   :btn('submit','确认改价','primary',canUsePrice()?'':'disabled')+
-    btn('skip','跳过确认','btn',canUsePrice()?'':'disabled');
+   :btn('submit','确认','primary','disabled');
  return '<div id="actions">'+btn('cancel','取消')+actions+'</div>';
 }
 function mainInfo(){
  const q=D.draft,disabled=locked()?'disabled':'';
  const bar='<div class="prod"><div class="fields"><span>'+esc(q.product)+'</span><span>故障现象：'+esc(q.phen||'-')+'</span><span>品牌：'+esc(q.brand||'普通品牌')+'</span><span>产品服务状态：'+(locked()?'已完成':D.stage)+'</span><span>产品服务结果：'+(locked()?'成功':'进行中')+'</span></div><div class="edits">'+btn('product','修改产品','link',disabled)+btn('add','添加服务项目','link',disabled)+'</div></div>';
- stage.innerHTML='<main class="sheet priceSheet"><h3>调整服务项</h3>'+bar+priceTable(q)+((q.product==='380V电路维修.'||q.items[0]?.id==='gas-board')?'<div class="catalogWarn">提示：当前流程模版配置不允许叠加【上 门 费】</div>':'')+summary(q)+actionbar(q)+'</main>';
+ stage.innerHTML='<main class="sheet priceSheet"><h3>调整服务项</h3>'+bar+priceTable(q)+((q.product==='380V电路维修.'||q.items[0]?.id==='gas-board')?'<div class="catalogWarn">提示：当前流程模版配置不允许叠加【上 门 费】</div>':'')+summary(q)+(canUsePrice()?quoteForm():'')+actionbar(q)+'</main>';
+ if($('quoteChoice'))Object.assign($('quoteChoice').dataset,{workId:D.orderId,version:D.version,quote:serialize(q)});
 }
 function render(){
  header();stage.className=current;
@@ -942,6 +997,7 @@ function openForm(title,body,ok,action,extra=''){
 }
 function hide(){
  if(!modal.open)return;
+ closeReasonList();
  modal.close();modal.removeAttribute('aria-describedby');$('shade').hidden=true;stage.inert=false;$('tgBody').querySelector('.tabs').inert=false;
  if(catalogNoteState){
   setNoteFolded(catalogNoteState.folded);
@@ -951,65 +1007,152 @@ function hide(){
  if(openedBy?.isConnected)openedBy.focus({preventScroll:true});
 }
 function modified(){hide();closeQuick();notice('');render()}
-const reasonGroups=[
- ['用户不配合',[
-  ['不在现场','用户不在现场','USER_ABSENT'],['忙或赶时间','用户忙或赶时间，暂时无法操作','USER_BUSY'],
-  ['担心诈骗','用户担心链接诈骗','FRAUD_CONCERN'],['流程繁琐','用户觉得操作繁琐','PROCESS_COMPLEX']]],
- ['操作受限',[
-  ['未收到消息','用户未收到确认消息','MESSAGE_MISSING'],['不会使用智能手机','用户不会使用智能手机','PHONE_DIFFICULTY'],['微信不可用','用户微信不可用','WECHAT_UNAVAILABLE']]],
- ['重复确认',[
-  ['转单','转单后不愿重复确认','ORDER_TRANSFER'],['重新下单','重新下单后不愿重复确认','REORDER'],
-  ['修改产品','修改产品后不愿重复确认','PRODUCT_CHANGE'],['待件或拉修','待件或拉修后不愿重复确认','PARTS_OR_OFFSITE']]],
- ['特殊情况',[
-  ['对公结算','对公结算，无法提前确认','CORPORATE_SETTLEMENT'],['系统异常','系统异常，无法完成确认','SYSTEM_ERROR']]]
-];
-// 原型使用固定示例编码，调整选项排序不改变统计口径。
-const skipReasonCodes=new Map(reasonGroups.flatMap(([,items])=>items.map(([,value,code])=>[value,code])));
+const skipReasonCodes=new Map([
+ ['用户微信不可用','WECHAT_UNAVAILABLE'],
+ ['用户不在现场','USER_ABSENT'],
+ ['用户忙或赶时间','USER_BUSY'],
+ ['用户不会使用智能手机','PHONE_DIFFICULTY'],
+ ['用户未收到确认消息','MESSAGE_MISSING'],
+ ['用户觉得流程繁琐','PROCESS_COMPLEX'],
+ ['用户担心链接诈骗','FRAUD_CONCERN'],
+ ['对公结算，用户无法提前确认','CORPORATE_SETTLEMENT'],
+ ['修改产品后用户不愿重复确认','PRODUCT_CHANGE'],
+ ['转单后用户不愿重复确认','ORDER_TRANSFER'],
+ ['重新下单后用户不愿重复确认','REORDER'],
+ ['待件或拉修后用户不愿重复确认','WAIT_PARTS_OR_REPAIR'],
+ ['系统异常，无法完成确认','SYSTEM_ERROR'],
+ ['其他','OTHER']
+]);
 function reasonOptions(){
- return '<fieldset id="reasonGroup"><legend>跳过原因</legend>'+
-  reasonGroups.map(([group,items])=>'<div class="reason-list"><span class="reason-label">'+esc(group)+'</span>'+
-   '<div class="reason-content">'+items.map(([label,value])=>
-    '<label class="reas-op" title="'+esc(value)+'"><input type="radio" name="skipReason" required value="'+esc(value)+'">'+esc(label)+'</label>'
-   ).join('')+'</div></div>').join('')+
-  '<div id="reasonOther"><label for="reasonDetail">其他原因</label>'+
-  '<textarea id="reasonDetail" rows="2" placeholder="请输入其他原因"></textarea></div></fieldset>';
+ return '<div class="decisionRow"><label id="reasonLabel" for="skipReason">跳过原因</label>'+
+  '<div class="fieldBox"><button type="button" id="skipReason" role="combobox" aria-labelledby="reasonLabel" disabled aria-required="false" aria-controls="reasonOptions" aria-expanded="false"></button>'+
+  '<div id="reasonList" popover="manual">'+
+  '<input id="reasonSearch" type="search" role="combobox" aria-label="搜索原因" placeholder="搜索原因" aria-controls="reasonOptions" aria-autocomplete="list" aria-expanded="true" autocomplete="off">'+
+  '<div id="reasonOptions" role="listbox" aria-labelledby="reasonLabel">'+
+  [...skipReasonCodes.keys()].map((v,i)=>'<div id="reasonOpt'+i+'" role="option" aria-selected="false">'+esc(v)+'</div>').join('')+'</div>'+
+  '<div id="reasonEmpty" role="status" hidden>无匹配原因</div></div>'+
+  '<button type="button" id="clearReason" aria-label="清除跳过原因" hidden>×</button></div></div>'+
+  '<div id="specificReason" hidden><label class="required" for="reasonDetail">具体原因</label><div class="fieldBox">'+
+  '<textarea id="reasonDetail" maxlength="200" placeholder="请填写具体原因"></textarea><span id="detailCount">0/200</span></div></div>';
 }
-function quoteForm(editing){
- if(!canUsePrice())return;
- if(editing&&!dirty())return notice('报价未变动，请先修改报价。',true);
- if(!editing&&D.status!=='waiting'){
-  const msg={accepted:'用户已确认本次报价。',skip:'本次报价已跳过确认。',rejected:'用户已拒绝本次报价，不能跳过确认。'};
-  return notice(msg[D.status]||'当前报价无需跳过确认。',true);
- }
- const q=editing?D.draft:D.saved;
- if(!valid(q))return notice(q.items.length?'用户应付金额不能为负数。':'请先添加服务项目。',true);
- clearTimeout(toastClock);notice('');
- Object.assign(modal.dataset,{mode:editing?'price':'skip',version:D.version,workId:D.orderId,quote:serialize(q)});
- if(!editing)return showSkipReasons();
- openForm('是否跳过用户确认检测报告？','','不跳过，推送检测报告','commitQuote','skipDialog skipQuestion');
- modal.dataset.decision='send';
- $('dialogActions').querySelector('[data-act="dismiss"]').outerHTML=btn('chooseSkip','跳过确认','skipLink');
+function quoteForm(){
+ return '<section id="quoteChoice" aria-label="报价确认">'+
+  '<div class="decisionRow"><div class="required" id="decisionLabel">是否跳过用户确认</div>'+
+  '<div id="decisionGroup" role="radiogroup" aria-labelledby="decisionLabel" aria-required="true">'+
+  '<label><input type="radio" name="skipDecision" value="send" required>否</label>'+
+  '<label><input type="radio" name="skipDecision" value="skip" required>是</label></div></div>'+
+  '<p id="sendHint" hidden>不跳过：被改价产品回到「待确认」，工程师从工作台进入落到检测报告页，用户同意最新报价后才能开始服务。</p>'+
+  '<div id="skipReasonArea">'+reasonOptions()+
+  '<p id="skipHint" hidden>跳过本次用户确认：被改价产品保持「待服务」，工程师重新进入工单直达工单操作页。跳过原因将记入「改价格」记录。</p></div></section>';
 }
-function showSkipReasons(){
- const editing=modal.dataset.mode==='price';
- const effect=editing?'本次改价将跳过用户确认，不再推送确认消息。':
-  (dirty()?'仅跳过以下已保存报价的用户确认，未提交的改动将保留。':'跳过后，无需用户确认本次报价，工程师即可继续服务。');
- openForm(editing?'跳过用户确认':'跳过用户确认检测报告？',
-  '<p id="skipEffect">'+effect+'</p>'+(editing?'':infoQuote(D.saved))+reasonOptions(),
-  '确认跳过','commitQuote','skipDialog');
- modal.dataset.decision='skip';
- modal.setAttribute('aria-describedby','skipEffect');
- $('dialogActions').querySelector('.primary').disabled=true;
+function selectedDecision(){
+ return $('decisionGroup').querySelector('input:checked')?.value;
+}
+function syncQuoteDecision(){
+ const choice=selectedDecision(),skip=choice==='skip';
+ $('sendHint').hidden=choice!=='send';
+ $('skipHint').hidden=!skip;
+ $('reasonLabel').classList.toggle('required',skip);
+ const select=$('skipReason'),detail=$('reasonDetail');
+ if(!skip)select.value='';
+ select.disabled=!skip;
+ select.setAttribute('aria-required',String(skip));
+ select.textContent=select.value;
+ for(const item of $('reasonOptions').children)item.setAttribute('aria-selected',item.textContent===select.value);
+ $('clearReason').hidden=!select.value;
+ const other=skip&&select.value==='其他';
+ $('specificReason').hidden=!other;
+ detail.required=other;detail.disabled=!other;
+ if(!other)detail.value='';
+ $('detailCount').textContent=detail.value.length+'/200';
+ stage.querySelector('[data-act=submit]').disabled=!quoteDecision().ready;
 }
 function quoteDecision(){
- const skip=modal.dataset.decision==='skip';
- const reason=skip?(area.querySelector('input[name=skipReason]:checked')?.value||''):'';
- const detail=skip?$('reasonDetail').value.trim():'';
- const ready=skip?skipReasonCodes.has(reason):modal.dataset.mode==='price'&&modal.dataset.decision==='send';
+ const skip=selectedDecision()==='skip';
+ const reason=skip?$('skipReason').value:'';
+ const detail=reason==='其他'?$('reasonDetail').value.trim():'';
+ const ready=skip?skipReasonCodes.has(reason)&&(reason!=='其他'||detail.length>0):selectedDecision()==='send';
  return {skip,reason,detail,ready};
 }
-area.addEventListener('change',e=>{
- if(e.target.name==='skipReason')$('dialogActions').querySelector('.primary').disabled=!quoteDecision().ready;
+function closeReasonList(){
+ const list=$('reasonList');
+ if(!list?.matches(':popover-open'))return;
+ list.hidePopover();
+ $('skipReason').setAttribute('aria-expanded','false');
+}
+function filterReasons(){
+ const search=$('reasonSearch'),options=$('reasonOptions'),query=search.value.trim();
+ search.removeAttribute('aria-activedescendant');
+ options.querySelector('.keyActive')?.classList.remove('keyActive');
+ for(const item of options.children)item.hidden=!item.textContent.includes(query);
+ $('reasonEmpty').hidden=!!options.querySelector('[role=option]:not([hidden])');
+ options.scrollTop=0;
+}
+function openReasonList(){
+ const input=$('skipReason'),list=$('reasonList'),r=input.getBoundingClientRect();
+ const down=innerHeight-r.bottom-10,up=r.top-10;
+ list.style.width=r.width+'px';list.style.left=r.left+'px';
+ list.style.maxHeight=Math.max(down,up)+'px';
+ $('reasonSearch').value='';
+ filterReasons();
+ list.showPopover();
+ const above=down<list.offsetHeight&&up>down;
+ list.style.top=above?'auto':r.bottom+4+'px';
+ list.style.bottom=above?innerHeight-r.top+4+'px':'auto';
+ input.setAttribute('aria-expanded','true');
+ $('reasonSearch').focus({preventScroll:true});
+ list.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest'});
+}
+function pickReason(value){
+ closeReasonList();
+ $('skipReason').value=value;
+ syncQuoteDecision();
+ $('skipReason').focus();
+}
+stage.addEventListener('change',e=>{
+ if(e.target.name==='skipDecision'){closeReasonList();syncQuoteDecision()}
+});
+stage.addEventListener('click',e=>{
+ if(e.target.id==='skipReason')return $('reasonList').matches(':popover-open')?closeReasonList():openReasonList();
+ if(e.target.id==='clearReason')return pickReason('');
+ if(e.target.matches('#reasonList [role=option]'))pickReason(e.target.textContent);
+});
+document.addEventListener('pointerdown',e=>{
+ if(!e.target.closest('#skipReason,#reasonList'))closeReasonList();
+},true);
+stage.addEventListener('scroll',closeReasonList);
+window.addEventListener('resize',closeReasonList);
+stage.addEventListener('keydown',e=>{
+ if(e.isComposing||!['skipReason','reasonSearch'].includes(e.target.id))return;
+ const list=$('reasonList'),open=list.matches(':popover-open');
+ if(open&&e.key==='Tab'){closeReasonList();$('skipReason').focus();return}
+ if(open&&e.key==='Escape'){
+  e.preventDefault();e.stopPropagation();closeReasonList();$('skipReason').focus();return;
+ }
+ if(!open&&!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+ if(!open)openReasonList();
+ const options=[...list.querySelectorAll('[role=option]:not([hidden])')],last=options.length-1;
+ const active=list.querySelector('.keyActive'),search=$('reasonSearch');
+ if(e.key==='Enter'){
+  e.preventDefault();
+  const item=active||(search.value.trim()?options[0]:null);
+  if(item)pickReason(item.textContent);
+  return;
+ }
+ if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+ if(search.value&&['Home','End'].includes(e.key))return;
+ e.preventDefault();
+ if(!options.length)return;
+ let i=options.indexOf(active||list.querySelector('[aria-selected=true]'));
+ i=e.key==='Home'?0:e.key==='End'?last:e.key==='ArrowDown'?Math.min(last,i+1):i<0?last:Math.max(0,i-1);
+ active?.classList.remove('keyActive');
+ options[i].classList.add('keyActive');
+ options[i].scrollIntoView({block:'nearest'});
+ search.setAttribute('aria-activedescendant',options[i].id);
+});
+stage.addEventListener('input',e=>{
+ if(e.target.id==='reasonSearch')filterReasons();
+ if(e.target.id==='reasonDetail')syncQuoteDecision();
 });
 function product(){
  const now=D.draft.product;
@@ -1225,10 +1368,7 @@ function action(code,el){
  }
  if(a==='cancel')return releasePrice();
  if(locked())return;
- if(a==='submit')return quoteForm(true);
- if(a==='skip')return quoteForm(false);
- if(a==='chooseSkip')return showSkipReasons();
- if(a==='commitQuote')return commitQuote();
+ if(a==='submit')return commitQuote();
  if(a==='add')return add();
  if(a==='group'){
   currentGroup=el.dataset.group;
@@ -1278,13 +1418,9 @@ window.addEventListener('resize',()=>{measure();collapse()});
 stage.addEventListener('scroll',()=>{if($('quick'))quickPlacement();if(!pop.hidden)collapse()});
 
 const note=$('changeNote'),noteToggle=$('noteToggle'),noteContent=$('noteContent');
-$('fieldToggle').addEventListener('click',e=>{
- const fields=$('eventFields');
- fields.hidden=!fields.hidden;
- e.currentTarget.setAttribute('aria-expanded',String(!fields.hidden));
- e.currentTarget.textContent=fields.hidden?'查看字段':'收起字段';
- if(!fields.hidden)fields.scrollIntoView({block:'nearest'});
-});
+const eventSpec=$('eventSpec');
+$('openEventSpec').addEventListener('click',()=>{eventSpec.showModal();eventSpec.scrollTop=0});
+eventSpec.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});
 let catalogNoteState=null;
 function setNoteFolded(folded){
  note.classList.toggle('folded',folded);
